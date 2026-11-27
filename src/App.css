@@ -90,6 +90,16 @@ body,
   pointer-events: none;
 
   z-index: 10;
+  transition: opacity 220ms ease, visibility 220ms;
+}
+
+.profile-open .top-left {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-left { transition: none; }
 }
 
 /* =========================================

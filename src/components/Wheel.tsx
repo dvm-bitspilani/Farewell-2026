@@ -18,7 +18,8 @@ const INNER_RADIUS = 90;
 const ICON_RADIUS = 169;
 
 const GAP = 7;
-const EXTENSION = 125;
+const EXTENSION = 310;
+const ICON_TRAVEL = 215;
 const ROTATION_SPEED = 360 / 28;
 
 const sections: {
@@ -90,14 +91,14 @@ function arc(a: number, b: number, r: number) {
   `;
 }
 
-function shape(a: number, b: number, r: number) {
+function shape(a: number, b: number, r: number, innerRadius = INNER_RADIUS) {
   return `
     ${arc(a, b, r)}
 
-    L ${point(INNER_RADIUS, b - gap(INNER_RADIUS))}
+    L ${point(innerRadius, b - gap(innerRadius))}
 
-    A ${INNER_RADIUS} ${INNER_RADIUS} 0 0 0
-      ${point(INNER_RADIUS, a + gap(INNER_RADIUS))}
+    A ${innerRadius} ${innerRadius} 0 0 0
+      ${point(innerRadius, a + gap(innerRadius))}
 
     Z
   `;
@@ -226,10 +227,8 @@ export default function Wheel({
         const geometryChanged = expansion.current[i] !== e;
         expansion.current[i] = e;
 
-        // Extend only the outer radius.
-        // Inner radius remains attached to the hub.
-
         const r = OUTER_RADIUS + EXTENSION * e;
+        const innerRadius = INNER_RADIUS + (OUTER_RADIUS - INNER_RADIUS) * e;
 
         const a = -90 + i * 60;
         const b = a + 60;
@@ -242,7 +241,7 @@ export default function Wheel({
           "transform", "rotate(" + -angle.current + ")"
         );
         if (!geometryChanged) return;
-        const d = shape(a, b, r);
+        const d = shape(a, b, r, innerRadius);
 
         g.querySelector(".section-base")?.setAttribute(
           "d",
@@ -273,7 +272,7 @@ export default function Wheel({
         )?.setAttribute(
           "transform",
           `translate(${point(
-            ICON_RADIUS + 65 * e,
+            ICON_RADIUS + ICON_TRAVEL * e,
             a + 30
           )})`
         );
@@ -282,7 +281,7 @@ export default function Wheel({
 
         const img = g.querySelector("image");
 
-        const size = s.size * (1 + 0.3 * e);
+        const size = s.size * (1 + 0.9 * e);
 
         img?.setAttribute("width", String(size));
         img?.setAttribute("height", String(size));
@@ -358,6 +357,12 @@ export default function Wheel({
               stopColor="#79505b"
               stopOpacity=".48"
             />
+          </radialGradient>
+
+          <radialGradient id={`${id}-open`} gradientUnits="userSpaceOnUse"
+            cx={CENTER} cy={CENTER} r={OUTER_RADIUS}>
+            <stop stopColor="#111921" stopOpacity=".92" />
+            <stop offset="100%" stopColor="#111e29" stopOpacity=".78" />
           </radialGradient>
 
           {/* Separate animated gradient for each section */}
@@ -469,7 +474,7 @@ export default function Wheel({
                   <path
                     className="section-base"
                     d={d}
-                    fill={`url(#${id}-normal)`}
+                    fill={`url(#${id}-${selected ? "open" : "normal"})`}
                   />
 
                   {/* Hover / selected gradient */}
