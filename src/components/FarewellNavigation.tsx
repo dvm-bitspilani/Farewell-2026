@@ -1,4 +1,6 @@
-﻿import aftereffects from "../assets/aftereffects.png";
+import type { Ref } from "react";
+import cityMap from "../assets/farewell-city-map.jpg";
+import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
 import blender from "../assets/blender.png";
 import design from "../assets/figma.png";
@@ -17,7 +19,7 @@ const locations = [
 ] as const;
 
 type NavigationProps = {
-  selected: Vertical;
+  selected: Vertical | null;
   busy: boolean;
   onSelect: (vertical: Vertical) => void;
 };
@@ -36,29 +38,35 @@ export function VerticalDirectory({ selected, busy, onSelect }: NavigationProps)
   );
 }
 
-const streets = [
-  { left: "-18%", top: "24%", width: "136%", angle: -29 },
-  { left: "-10%", top: "71%", width: "122%", angle: 18 },
-  { left: "5%", top: "53%", width: "102%", angle: -36 },
-  { left: "-8%", top: "42%", width: "100%", angle: 57 },
-  { left: "19%", top: "53%", width: "86%", angle: -73 },
-  { left: "45%", top: "44%", width: "65%", angle: 75 },
-] as const;
+type MapProps = NavigationProps & {
+  mapRef: Ref<HTMLDivElement>;
+  onExpand: () => void;
+};
 
-export function FarewellMap({ selected, busy, onSelect }: NavigationProps) {
+export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapProps) {
   return (
-    <div className="farewell-map" role="group" aria-label="Minimap vertical navigation">
-      <div className="map-grid" aria-hidden="true">
-        {streets.map(({ left, top, width, angle }) => (
-          <span key={angle} style={{ left, top, width, transform: `rotate(${angle}deg)` }} />
-        ))}
-      </div>
+    <div ref={mapRef} className="farewell-map" role="group" aria-label="Map of farewell verticals">
+      <img className="map-art" src={cityMap} alt="" draggable={false} />
+      {selected ? (
+        <button type="button" className="map-expand" onClick={onExpand} aria-label="Open full map">
+          Map
+        </button>
+      ) : (
+        <div className="map-heading">
+          <img src={logo} alt="" />
+          <div>
+            <h1>Dept of Visual Media</h1>
+            <p>Select a vertical</p>
+          </div>
+        </div>
+      )}
       <span className="map-north" aria-hidden="true">N</span>
-      {locations.map(({ id, color, position }) => (
+      {locations.map(({ id, label, color, icon, position }) => (
         <button key={id} type="button" className="map-pin" style={{ ...position, backgroundColor: color }}
           aria-label={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
           onClick={() => onSelect(id)}>
-          {selected === id && <img src={logo} alt="" />}
+          <img src={selected === id ? logo : icon} alt="" />
+          {!selected && <span>{label}</span>}
         </button>
       ))}
       <div className="map-meter" aria-hidden="true" />

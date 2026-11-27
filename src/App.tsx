@@ -9,6 +9,7 @@ import Profile from "./components/Profile";
 import type { ProfileView, ScanRequest } from "./components/useCharacterTransition";
 
 import { gsap } from "gsap";
+import { Flip } from "gsap/Flip";
 import CheatEffects from "./components/CheatEffects";
 import { cheats, type Cheat } from "./data/cheats";
 import { adjacentVerticalMember, members, type Vertical } from "./data/members";
@@ -17,6 +18,8 @@ const accents: Record<Vertical, string> = {
   "video-2D": "#bd86ff", "video-3D": "#ffaf69", frontend: "#78d7f8",
   design: "#ff83b7", appdev: "#a8eda8", backend: "#ffd581",
 };
+gsap.registerPlugin(Flip);
+
 const motionQuery = "(prefers-reduced-motion: reduce)";
 
 function shouldPlayIntro() {
@@ -52,13 +55,17 @@ function makeDeleteToken() {
 }
 
 function App() {
-  const [profile, setProfile] = useState<ProfileView>({ vertical: "backend", index: 0 });
+  const [profile, setProfile] = useState<ProfileView | null>(null);
   const [direction, setDirection] = useState(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
   const [cheat, setCheat] = useState<Cheat | null>(null);
   const [scan, setScan] = useState<ScanRequest | null>(null);
   const appRef = useRef<HTMLElement>(null);
-  const selectedVertical = profile.vertical;
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapPosition = useRef<ReturnType<typeof Flip.getState> | null>(null);
+  const mapAnimation = useRef<gsap.core.Timeline | null>(null);
+  const selectedVertical = profile?.vertical ?? null;
+  const docked = selectedVertical !== null;
   const effect = cheat;
 
   useLayoutEffect(() => {
@@ -68,10 +75,7 @@ function App() {
       gsap.timeline({ onComplete: () => setIntro(false) })
         .from(".background", { filter: "blur(13px) brightness(.45)", duration: 1.65 }, 0)
         .to(".intro-cover", { opacity: 0, duration: 1.1 }, .15)
-        .from(".vertical-directory", { clipPath: "inset(0 100% 0 0)", duration: .5 }, .65)
-        .from(".wanted", { opacity: 0, x: 16, duration: .45 }, 1)
-        .from(".farewell-sidebar", { y: 24, opacity: 0, duration: .45 }, 1.45)
-        .from(".chat-container", { y: 50, opacity: 0, duration: .48 }, 2.32);
+        .from(".map-stage", { opacity: 0, y: 12, duration: .55 }, .38);
     }, appRef);
 
     try { sessionStorage.setItem("dvm-farewell-intro", "seen"); } catch { /* Storage can be disabled. */ }
@@ -90,13 +94,44 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [cheat]);
 
+  useLayoutEffect(() => {
+    const position = mapPosition.current;
+    mapPosition.current = null;
+    if (!position) return;
+    mapAnimation.current = Flip.from(position, {
+      duration: .85, ease: "power3.inOut", scale: true,
+    });
+  }, [docked]);
+
+  useLayoutEffect(() => () => {
+    mapAnimation.current?.kill();
+  }, []);
+
+  const saveMapPosition = () => {
+    const map = mapRef.current;
+    if (!map || matchMedia(motionQuery).matches) return;
+    mapPosition.current = Flip.getState(map);
+  };
+
+  const openOverview = () => {
+    if (!profile) return;
+    saveMapPosition();
+    setScan(null);
+    setProfile(null);
+  };
+
   const startScan = (next: ProfileView, step: number) => {
     setScan(current => current ?? { ...next, direction: step });
   };
 
   const selectVertical = (vertical: Vertical) => {
-    if (profile.vertical === vertical) return;
-    startScan({ vertical, index: 0 }, 1);
+    if (!profile) {
+      saveMapPosition();
+      setDirection(1);
+      setProfile({ vertical, index: 0 });
+    } else if (profile.vertical !== vertical) {
+      startScan({ vertical, index: 0 }, 1);
+    }
   };
 
   const finishScan = (request: ScanRequest) => {
@@ -108,11 +143,13 @@ function App() {
   };
 
   const navigateVertical = (step: number) => {
+    if (!profile) return;
     const next = adjacentVerticalMember(profile.vertical, step);
     if (next) startScan(next, step);
   };
 
   const navigateMember = (step: number) => {
+    if (!profile) return;
     const index = profile.index + step;
     if (index >= 0 && index < members[profile.vertical].length) {
       startScan({ ...profile, index }, step);
@@ -280,16 +317,16 @@ function App() {
       chatRef.current.scrollTop =
         chatRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, docked]);
 
   const handleNavigationKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Escape") {
-      setScan(null);
+      openOverview();
       return;
     }
 
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey ||
-      event.metaKey || event.shiftKey ||
+      event.metaKey || event.shiftKey || !profile ||
       (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
 
     const field = event.target;
@@ -316,8 +353,8 @@ function App() {
   return (
     <section
       ref={appRef}
-      className={`App farewell-layout ${effect ? "effect-" + effect.toLowerCase() : ""}`}
-      style={{ "--accent": accents[selectedVertical], "--profile-accent": accents[selectedVertical] } as CSSProperties}
+      className={`App farewell-layout ${docked ? "map-docked" : "map-overview"} ${effect ? "effect-" + effect.toLowerCase() : ""}`}
+      style={selectedVertical ? { "--accent": accents[selectedVertical], "--profile-accent": accents[selectedVertical] } as CSSProperties : undefined}
     >
       {/* Background */}
 
@@ -331,7 +368,7 @@ function App() {
       <div className="background-overlay" />
 
       <div className="content" inert={intro}>
-        <VerticalDirectory selected={selectedVertical} busy={!!scan} onSelect={selectVertical} />
+        {docked && <VerticalDirectory selected={selectedVertical} busy={!!scan} onSelect={selectVertical} />}
 
         {/* Wanted HUD */}
 
@@ -339,13 +376,16 @@ function App() {
           src={wanted}
           alt="Wanted HUD"
           className="wanted"
+          hidden={!docked}
           draggable={false}
         />
 
-        <Profile {...profile} direction={direction} exiting={false} scan={scan}
-          onScanComplete={finishScan} onNavigate={navigateMember} />
+        {profile && (
+          <Profile {...profile} direction={direction} exiting={false} scan={scan}
+            onScanComplete={finishScan} onNavigate={navigateMember} />
+        )}
 
-        <aside className="farewell-sidebar" aria-label="Chat and map">
+        <aside className="farewell-sidebar" aria-label="Live chat" hidden={!docked}>
           <div className="chat-container">
             <div className="chat-status" role="status">
               {chatError || (connected ? "Live chat" : "Connecting to chat?")}
@@ -406,14 +446,18 @@ function App() {
               </button>
             </form>
           </div>
-          <div className="mission-hud">
-            <FarewellMap selected={selectedVertical} busy={!!scan} onSelect={selectVertical} />
-            <div className="mission-brief">
+        </aside>
+
+        <section className="map-stage" aria-label="Farewell map">
+          <FarewellMap mapRef={mapRef} selected={selectedVertical} busy={!!scan}
+            onSelect={selectVertical} onExpand={openOverview} />
+          {docked && (
+            <aside className="mission-brief">
               <h2>Mission: Farewell</h2>
               <p>Pick a vertical and meet the graduating seniors.</p>
-            </div>
-          </div>
-        </aside>
+            </aside>
+          )}
+        </section>
       </div>
       {intro && <div className="intro-cover" aria-hidden="true" />}
       {effect && <CheatEffects key={effect} effect={effect} />}
