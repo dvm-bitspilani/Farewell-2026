@@ -31,6 +31,8 @@ function shouldPlayIntro() {
 
 import "./App.css";
 
+const useNetlifyChat = import.meta.env.VITE_NETLIFY_CHAT === "true";
+
 type ChatMessage = { id: string; text: string };
 
 function App() {
@@ -139,6 +141,52 @@ function App() {
   const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (useNetlifyChat) {
+      const controller = new AbortController();
+      let timer: number | undefined;
+      let etag: string | null = null;
+      let polling = false;
+      const poll = async () => {
+        if (polling || document.hidden || controller.signal.aborted) return;
+        window.clearTimeout(timer);
+        polling = true;
+        try {
+          const response = await fetch("/api/chat", {
+            headers: etag ? { "If-None-Match": etag } : undefined,
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(7000)]),
+            cache: "no-store",
+          });
+          if (response.status !== 304) {
+            if (!response.ok) throw new Error("Chat unavailable");
+            const history = await response.json() as ChatMessage[];
+            if (controller.signal.aborted) return;
+            etag = response.headers.get("ETag");
+            setMessages(history);
+          }
+          if (!controller.signal.aborted) setConnected(true);
+        } catch {
+          if (!controller.signal.aborted) setConnected(false);
+        } finally {
+          polling = false;
+          if (!controller.signal.aborted && !document.hidden) {
+            timer = window.setTimeout(() => void poll(), 3000);
+          }
+        }
+      };
+      const onVisibility = () => {
+        if (document.hidden) window.clearTimeout(timer);
+        else void poll();
+      };
+
+      document.addEventListener("visibilitychange", onVisibility);
+      void poll();
+      return () => {
+        controller.abort();
+        window.clearTimeout(timer);
+        document.removeEventListener("visibilitychange", onVisibility);
+      };
+    }
+
     const stream = new EventSource("/api/chat/events");
     stream.onopen = () => setConnected(true);
     stream.onerror = () => setConnected(false);

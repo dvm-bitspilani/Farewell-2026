@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:lan": "vite --host --port 5174 --strictPort --bypass-lock",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
     "start": "node server/index.ts"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

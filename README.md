@@ -38,3 +38,11 @@ Run `npm run dev` for local development. Open the same address in two browser ta
 For a shared deployment, run `npm run build` and then `npm start` on a Node.js host using Node 24 or later. The server serves both the built site and the chat API on the same address. It listens on `PORT` (default `4173`). A static-only deployment can display the site, but live chat needs the Node server. Deploy a single server instance to keep all visitors in the same room.
 
 Chat is anonymous and keeps the latest 50 messages in memory until the server restarts. Cheat codes only affect the browser that enters them.
+
+### Test on a phone
+
+Connect your computer and phone to the same Wi-Fi and run `npm run dev:lan`. Open the Wi-Fi IPv4 address printed by Vite on port 5174 on **both** devices. The LAN server and the regular localhost server run separate rooms. If the LAN address is unreachable, try a network that allows devices to communicate, such as a personal hotspot. If the page opens on a public URL but says it is connecting, check that the same URL serves the Node chat backend and allows the `/api/chat/events` stream.
+
+### Netlify deployment
+
+Deploy the repository through Netlify's Git integration so Netlify runs the build in `netlify.toml` and bundles the chat function. Uploading just `dist` omits the function. The public site uses a same-origin function and Netlify Blobs for the latest 50 messages, with an update check every three seconds while the page is visible. Production and preview deploy contexts have separate chat histories. The LAN and Node environments continue to stream chat events.
