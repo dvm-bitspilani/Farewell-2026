@@ -1,3 +1,24 @@
+@font-face {
+  font-family: "Bowlby One SC";
+  src: url("./assets/fonts/BowlbyOneSC-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Anton;
+  src: url("./assets/fonts/Anton-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Lobster;
+  src: url("./assets/fonts/Lobster-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -309,6 +330,8 @@ body,
   letter-spacing: .02em;
 }
 
+.farewell-layout .cheat-banner { font-family: var(--hud-face); font-weight: 400; }
+
 .cheat-farewell .cheat-banner span { color: #ffd984; }
 
 .cheat-hesoyam {
@@ -410,18 +433,24 @@ body,
 .chat-delete:focus-visible { background: #43233b; }
 .chat-delete:disabled { opacity: .6; cursor: wait; }
 
+.farewell-layout {
+  --title-face: "Bowlby One SC", "Arial Black", sans-serif;
+  --hud-face: Anton, Impact, "Arial Narrow", sans-serif;
+  --script-face: Lobster, Georgia, serif;
+}
+
 .farewell-layout .background {
-  filter: brightness(.76) saturate(1.15);
+  background-position: 52% center;
+  filter: brightness(.88) saturate(1.02);
 }
 
 .farewell-layout .background-overlay {
-  background: linear-gradient(180deg, #4a20532e, transparent 42%, #1b122d77),
-    linear-gradient(90deg, #15102182, transparent 50%, #3d172616);
+  background: linear-gradient(180deg, #29133136, transparent 42%, #1b122d52),
+    linear-gradient(90deg, #1510215e, transparent 50%, #3d172616);
 }
 
 .farewell-layout .environment {
-  background: linear-gradient(135deg, #71339355, #f4895a45 52%, #de497929);
-  mix-blend-mode: screen;
+  opacity: .65;
 }
 
 .vertical-directory {
@@ -443,7 +472,7 @@ body,
   border-radius: 4px;
   color: #160f19;
   cursor: pointer;
-  font: 900 clamp(11px, 1.2vw, 19px)/1 Impact, "Arial Black", sans-serif;
+  font: 400 clamp(11px, 1.12vw, 18px)/1 var(--hud-face);
   letter-spacing: .085em;
   text-transform: uppercase;
   box-shadow: 1px 2px 0 #07050ad9, inset 0 1px #fff8;
@@ -588,7 +617,7 @@ body,
 .mission-brief h2 {
   margin: 0 0 .45em;
   color: #ffd262;
-  font: 900 clamp(12px, 1.3vw, 22px)/1 Impact, "Arial Black", sans-serif;
+  font: 400 clamp(12px, 1.3vw, 22px)/1 var(--hud-face);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -599,6 +628,7 @@ body,
 
 @media (max-width: 700px) {
   .farewell-layout { overflow-y: auto; }
+  .farewell-layout .background { background-position: 54% center; }
   .farewell-layout .content {
     min-height: 100%;
     height: auto;

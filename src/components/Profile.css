@@ -600,11 +600,13 @@
   left: 2%;
   width: 47%;
   color: #fff6e6;
-  font: 900 clamp(34px, 6.2vw, 110px)/.83 Impact, "Arial Black", sans-serif;
+  font: 400 clamp(31px, 5.1vw, 98px)/.88 var(--title-face);
   text-transform: uppercase;
-  letter-spacing: -.02em;
+  letter-spacing: -.047em;
   transform: skewY(-6deg);
-  text-shadow: 4px 5px #161015, -2px -2px #161015;
+  -webkit-text-stroke: clamp(3px, .48vw, 8px) #161015;
+  paint-order: stroke fill;
+  text-shadow: 4px 5px #161015;
   pointer-events: none;
 }
 
@@ -615,17 +617,17 @@
   border: 2px solid #181015;
   background: #eac16d;
   color: #211522;
-  font-size: .22em;
-  line-height: 1;
+  font: 400 .22em/1 var(--hud-face);
   letter-spacing: .09em;
   text-shadow: none;
+  -webkit-text-stroke: 0;
 }
 
 .farewell-layout .profile-details {
   left: 68%;
   bottom: 49%;
   width: 32%;
-  font-size: clamp(12px, 1.7vw, 32px);
+  font: 400 clamp(12px, 1.7vw, 32px)/1.24 var(--hud-face);
 }
 
 .invitation-kicker {
@@ -642,9 +644,11 @@
   left: 5%;
   right: 8%;
   color: #ff8ab7;
-  font: italic 700 clamp(23px, 4.4vw, 74px)/1 Georgia, serif;
+  font: 400 clamp(25px, 5vw, 83px)/1 var(--script-face);
   text-align: center;
-  text-shadow: 3px 4px #291020, -1px -1px #32101d;
+  text-shadow: 3px 4px #291020;
+  -webkit-text-stroke: clamp(3px, .43vw, 7px) #291020;
+  paint-order: stroke fill;
   transform: rotate(-6deg);
   pointer-events: none;
 }
@@ -658,7 +662,9 @@
 }
 
 .farewell-layout .profile-name {
-  font-size: clamp(19px, 2.95vw, 52px);
+  font: 400 clamp(17px, 2.66vw, 48px)/1.08 var(--title-face);
+  -webkit-text-stroke: clamp(2px, .3vw, 5px) #18101b;
+  paint-order: stroke fill;
 }
 
 .farewell-layout .profile-message {
@@ -670,13 +676,24 @@
 
 .farewell-layout .message-first,
 .farewell-layout .message-last {
-  font-weight: 800;
+  font-family: var(--hud-face);
+  font-weight: 400;
+  letter-spacing: .035em;
   text-transform: uppercase;
 }
 
 .farewell-layout .message-last {
   margin-top: .38em;
   font-style: italic;
+}
+
+.farewell-layout .message-last span {
+  display: inline-block;
+  padding: .05em .6em;
+  background: #ffd15f;
+  color: #241721;
+  text-shadow: none;
+  clip-path: polygon(2% 0, 100% 0, 97% 100%, 0 100%);
 }
 
 @media (max-width: 700px) {
@@ -691,6 +708,6 @@
   .farewell-layout .profile-card { top: 60%; left: 0; right: 0; }
   .farewell-layout .profile-name { font-size: clamp(18px, 4.5vw, 28px); }
   .farewell-layout .profile-message { font-size: clamp(11px, 2.7vw, 15px); }
-  .invitation-title { font-size: clamp(32px, 9vw, 64px); }
+  .invitation-title { font-size: clamp(27px, 7.5vw, 56px); }
   .invitation-script { font-size: clamp(23px, 6vw, 42px); }
 }

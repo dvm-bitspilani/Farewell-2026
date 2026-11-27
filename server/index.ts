@@ -16,6 +16,7 @@ const types: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
 };
 
 const chat = createChat();

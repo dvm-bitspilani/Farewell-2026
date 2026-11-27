@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useEffectEvent, useLayoutEffect, type CSSProperties } from "react";
 
-import bg from "./assets/44aeab330a004c1e01e0f69d47c5e17a07c08fb7.png";
+import bg from "./assets/farewell-sunset.jpg";
 
 import wanted from "./assets/wanted.png";
 
