@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect, type CSSProperties } from "react";
+import { useState, useRef, useEffect, useEffectEvent, useLayoutEffect, type CSSProperties } from "react";
 
 import bg from "./assets/Firefly_Gemini Flash_remove the UI from this iamge 38551 1.png";
 
@@ -7,31 +7,18 @@ import topleft from "./assets/topleft.png";
 
 import Wheel from "./components/Wheel";
 import Profile from "./components/Profile";
+import type { ProfileView, ScanRequest } from "./components/useCharacterTransition";
 
 import { gsap } from "gsap";
 import CheatEffects from "./components/CheatEffects";
 import { cheats, type Cheat } from "./data/cheats";
-import { members, verticalNames, type Vertical } from "./data/members";
+import { adjacentVerticalMember, members, type Vertical } from "./data/members";
 
-const verticals = Object.keys(members) as Vertical[];
 const accents: Record<Vertical, string> = {
   "video-2D": "#bd86ff", "video-3D": "#ffaf69", frontend: "#78d7f8",
   design: "#ff83b7", appdev: "#a8eda8", backend: "#ffd581",
 };
-const memberIds = (vertical: Vertical) => members[vertical].map(person => person.photo);
-const progressKey = "dvm-farewell-viewed";
 const motionQuery = "(prefers-reduced-motion: reduce)";
-
-function readViewed(): string[] {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(progressKey) ?? "[]");
-    return Array.isArray(saved)
-      ? verticals.flatMap(memberIds).filter(id => saved.includes(id))
-      : [];
-  } catch {
-    return [];
-  }
-}
 
 function shouldPlayIntro() {
   if (matchMedia(motionQuery).matches) return false;
@@ -42,8 +29,6 @@ function shouldPlayIntro() {
   }
 }
 
-type ProfileView = { vertical: Vertical; index: number };
-
 import "./App.css";
 
 function App() {
@@ -51,14 +36,12 @@ function App() {
   const [profile, setProfile] = useState<ProfileView | null>(null);
   const [direction, setDirection] = useState(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
-  const [viewed, setViewed] = useState(readViewed);
   const [cheat, setCheat] = useState<Cheat | null>(null);
-  const [missions, setMissions] = useState<Vertical[]>([]);
+  const [scan, setScan] = useState<ScanRequest | null>(null);
   const appRef = useRef<HTMLElement>(null);
   const selectedVertical = target?.vertical ?? null;
   const exiting = !!profile && profile !== target;
-  const mission = missions[0];
-  const effect = cheat ?? (mission ? "FAREWELL" : null);
+  const effect = cheat;
 
   useLayoutEffect(() => {
     if (!intro || !appRef.current) return;
@@ -93,51 +76,66 @@ function App() {
     const reduced = matchMedia(motionQuery).matches;
     const wheelSelection = target && target.vertical !== profile?.vertical;
     const delay = reduced ? 0 : wheelSelection ? 340 : profile ? 220 : 0;
-    const timer = window.setTimeout(() => setProfile(target), delay);
+    const timer = window.setTimeout(() => {
+      setProfile(target);
+      if (target) setScan({ ...target, direction: 1 });
+    }, delay);
     return () => window.clearTimeout(timer);
   }, [profile, target]);
 
   useEffect(() => {
+    if (!cheat) return;
+    const timer = window.setTimeout(() => setCheat(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [cheat]);
+
+  const startScan = (next: ProfileView, step: number) => {
     if (!profile || profile !== target) return;
-    const { vertical, index } = profile;
-    const id = members[vertical][index].photo;
-    if (viewed.includes(id)) return;
-    const timer = window.setTimeout(() => {
-      const next = [...viewed, id];
-      setViewed(next);
-      try { localStorage.setItem(progressKey, JSON.stringify(next)); } catch { /* Storage can be disabled. */ }
-      if (memberIds(vertical).every(memberId => next.includes(memberId))) {
-        setMissions(queue => [...queue, vertical]);
-      }
-    }, matchMedia(motionQuery).matches ? 0 : 540);
-    return () => window.clearTimeout(timer);
-  }, [profile, target, viewed]);
-
-  useEffect(() => {
-    if (!effect) return;
-    const timer = window.setTimeout(() => {
-      if (cheat) setCheat(null);
-      else setMissions(queue => queue.slice(1));
-    }, 2600);
-    return () => window.clearTimeout(timer);
-  }, [effect, cheat, mission]);
-
-  const selectVertical = (vertical: Vertical) => {
-    setDirection(1);
-    setTarget(current => current?.vertical === vertical ? current : { vertical, index: 0 });
+    setScan(current => current ?? { ...next, direction: step });
   };
 
-  const navigate = (step: number) => {
-    if (!profile || profile !== target) return;
-    const length = members[profile.vertical].length;
-    setDirection(step);
-    setTarget({ ...profile, index: (profile.index + step + length) % length });
+  const selectVertical = (vertical: Vertical) => {
+    if (target?.vertical === vertical) return;
+    const next = { vertical, index: 0 };
+    if (profile && profile === target) startScan(next, 1);
+    else {
+      setDirection(1);
+      setTarget(next);
+    }
+  };
+
+  const finishScan = (request: ScanRequest) => {
+    if (scan !== request || !target) return;
+    const next = { vertical: request.vertical, index: request.index };
+    setDirection(request.direction);
+    setProfile(next);
+    setTarget(next);
+    setScan(null);
+  };
+
+  const navigateVertical = (step: number) => {
+    if (!profile) return;
+    const next = adjacentVerticalMember(profile.vertical, step);
+    if (next) startScan(next, step);
+  };
+
+  const navigateMember = (step: number) => {
+    if (!profile) return;
+    const index = profile.index + step;
+    if (index >= 0 && index < members[profile.vertical].length) {
+      startScan({ ...profile, index }, step);
+    } else navigateVertical(step);
+  };
+
+  const closeProfile = () => {
+    setScan(null);
+    setTarget(null);
   };
 
   const [message, setMessage] = useState("");
 
   const [messages, setMessages] = useState<string[]>([
-    "CHAT for inserting more eastereggs cuz meko nhi pata",
+    "Insert::RPM,Deadline,sleep,DVM"
   ]);
 
   const chatRef = useRef<HTMLDivElement>(null);
@@ -161,14 +159,26 @@ function App() {
     }
   }, [messages]);
 
-  // Escape key returns to the main wheel.
+  const handleNavigationKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      closeProfile();
+      return;
+    }
+
+    if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey ||
+      event.metaKey || event.shiftKey || !profile ||
+      (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+
+    const field = event.target;
+    if (field instanceof HTMLElement && (field.isContentEditable ||
+      field.closest("input, textarea, select, [role='textbox']"))) return;
+
+    event.preventDefault();
+    navigateVertical(event.key === "ArrowLeft" ? -1 : 1);
+  });
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setTarget(null);
-      }
-    };
+    const handleKeyDown = (event: KeyboardEvent) => handleNavigationKey(event);
 
     window.addEventListener("keydown", handleKeyDown);
 
@@ -224,14 +234,15 @@ function App() {
         <Wheel
           selected={selectedVertical}
           onSelect={selectVertical}
-          onClose={() => setTarget(null)}
+          onClose={closeProfile}
         />
 
         {/* Profile section */}
 
         {profile && (
-          <Profile key={members[profile.vertical][profile.index].photo}
-            {...profile} direction={direction} exiting={exiting} onNavigate={navigate} />
+          <Profile
+            {...profile} direction={direction} exiting={exiting} scan={scan} onScanComplete={finishScan}
+            onNavigate={navigateMember} />
         )}
 
         {/* Bottom left chat */}
@@ -286,8 +297,7 @@ function App() {
         </div>
       </div>
       {intro && <div className="intro-cover" aria-hidden="true" />}
-      {effect && <CheatEffects key={cheat ?? mission} effect={effect}
-        detail={mission && !cheat ? verticalNames[mission] : undefined} />}
+      {effect && <CheatEffects key={effect} effect={effect} />}
     </section>
   );
 }

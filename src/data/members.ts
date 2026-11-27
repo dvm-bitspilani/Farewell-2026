@@ -1,3 +1,5 @@
+import placeholder from "../assets/placeholder.png";
+
 export type Vertical =
   | "video-2D"
   | "video-3D"
@@ -7,6 +9,7 @@ export type Vertical =
   | "backend";
 
 export type Member = {
+  id: string;
   name: string;
   photo: string;
   batch: string;
@@ -25,12 +28,14 @@ export const members: Record<Vertical, Member[]> = {
   "video-2D": [
     {
       name: "Video Member 1",
-      photo: "/members/video1.png",
+      id: "video1",
+      photo: placeholder,
       batch: "2023",
     },
     {
       name: "Video Member 2",
-      photo: "/members/video2.png",
+      id: "video2",
+      photo: placeholder,
       batch: "2023",
     },
   ],
@@ -38,7 +43,14 @@ export const members: Record<Vertical, Member[]> = {
   "video-3D": [
     {
       name: "Video3D Member 1",
-      photo: "/members/video3d1.png",
+      id: "video3d1",
+      photo: placeholder,
+      batch: "2023",
+    },
+    {
+      name: "Video3D Member 2",
+      id: "video3d2",
+      photo: placeholder,
       batch: "2023",
     },
   ],
@@ -46,7 +58,14 @@ export const members: Record<Vertical, Member[]> = {
   frontend: [
     {
       name: "Frontend Member 1",
-      photo: "/members/frontend1.png",
+      id: "frontend1",
+      photo: placeholder,
+      batch: "2023",
+    },
+    {
+      name: "Frontend Member 2",
+      id: "frontend2",
+      photo: placeholder,
       batch: "2023",
     },
   ],
@@ -54,7 +73,14 @@ export const members: Record<Vertical, Member[]> = {
   design: [
     {
       name: "Design Member 1",
-      photo: "/members/design1.png",
+      id: "design1",
+      photo: placeholder,
+      batch: "2023",
+    },
+    {
+      name: "Design Member 2",
+      id: "design2",
+      photo: placeholder,
       batch: "2023",
     },
   ],
@@ -62,7 +88,14 @@ export const members: Record<Vertical, Member[]> = {
   appdev: [
     {
       name: "App Dev Member 1",
-      photo: "/members/appdev1.png",
+      id: "appdev1",
+      photo: placeholder,
+      batch: "2023",
+    },
+    {
+      name: "App Dev Member 2",
+      id: "appdev2",
+      photo: placeholder,
       batch: "2023",
     },
   ],
@@ -70,8 +103,27 @@ export const members: Record<Vertical, Member[]> = {
   backend: [
     {
       name: "Backend Member 1",
-      photo: "/members/backend1.png",
+      id: "backend1",
+      photo: placeholder,
+      batch: "2023",
+    },
+    {
+      name: "Backend Member 2",
+      id: "backend2",
+      photo: placeholder,
       batch: "2023",
     },
   ],
 };
+export const verticals = Object.keys(verticalNames) as Vertical[];
+
+export function adjacentVerticalMember(vertical: Vertical, direction: number) {
+  const current = verticals.indexOf(vertical);
+  for (let offset = 1; offset < verticals.length; offset++) {
+    const next = verticals[(current + offset * direction + verticals.length) % verticals.length];
+    if (members[next].length) {
+      return { vertical: next, index: direction > 0 ? 0 : members[next].length - 1 };
+    }
+  }
+  return null;
+}

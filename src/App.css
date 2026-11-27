@@ -311,15 +311,20 @@ body,
   display: grid;
   place-items: center;
   pointer-events: none;
+  background: radial-gradient(ellipse at center, var(--cheat-wash, #24203260), #08080de6);
   animation: cheat-pulse 2.6s ease both;
 }
 
 .cheat-banner {
   display: grid;
   gap: .4rem;
-  max-width: 100%;
+  width: 100%;
+  padding: clamp(.65rem, 3vw, 2rem) 4vw;
+  background: linear-gradient(90deg, transparent, #0a080eeb 26%, #0a080eeb 74%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--cheat-color, #fff4e0) 24%, transparent);
+  animation: cheat-title-in 350ms ease-out both;
   color: var(--cheat-color, #fff4e0);
-  font: 900 clamp(24px, 6vw, 94px)/1 Impact, "Arial Black", sans-serif;
+  font: 900 clamp(28px, 9vw, 132px)/1 Impact, "Arial Black", sans-serif;
   letter-spacing: .045em;
   text-align: center;
   text-shadow: 0 .06em .08em #000;
@@ -331,76 +336,38 @@ body,
   letter-spacing: .02em;
 }
 
-.cheat-notice {
-  align-items: start;
-  justify-items: center;
-  padding: clamp(12px, 4vh, 40px) 12px;
-}
-
-.cheat-notice .cheat-banner {
-  gap: .25rem;
-  padding: .65rem 1rem;
-  border-left: 3px solid var(--cheat-color, #fff4e0);
-  background: linear-gradient(100deg, #17121cf5, #1e1528df);
-  box-shadow: 0 4px 18px #0006;
-  font-size: clamp(17px, 2.5vw, 34px);
-  text-align: left;
-  animation: cheat-notice-in 280ms ease-out both;
-}
-
-.cheat-notice span { font-size: clamp(11px, 1.2vw, 15px); }
-
-.cheat-cinematic .cheat-banner {
-  width: 100%;
-  padding: .23em .1em;
-  background: linear-gradient(90deg, #0b0a0e33, #08070ce8 35%, #08070ce8 65%, #0b0a0e33);
-  font-size: clamp(48px, 11vw, 150px);
-  animation: cheat-title-in 350ms ease-out both;
-}
-
-.cheat-mission .cheat-banner {
-  padding: .33em .4em;
-  border-block: 1px solid #f4bd635f;
-  background: linear-gradient(90deg, transparent, #25160edb 28%, #25160edb 72%, transparent);
-  animation: cheat-title-in 350ms ease-out both;
-}
-
-.cheat-mission span:first-of-type { color: #ffd984; }
+.cheat-farewell .cheat-banner span { color: #ffd984; }
 
 .cheat-hesoyam {
   --cheat-color: #a9f7a2;
-  background: radial-gradient(transparent 55%, #56dc534a);
+  --cheat-wash: #28633675;
 }
 
 .cheat-deadline {
   --cheat-color: #ff4c59;
-  background: radial-gradient(#1913171f, #030204dc);
+  --cheat-wash: #39232b6e;
 }
 
 .cheat-production {
   --cheat-color: #a5d6ff;
-  background: radial-gradient(transparent, #12365cbb);
+  --cheat-wash: #12365cb0;
 }
 
 .cheat-farewell {
   --cheat-color: #ffd376;
-  background: radial-gradient(#20100b55, #080509ad);
+  --cheat-wash: #76452778;
 }
 
 .cheat-vicecity {
   --cheat-color: #ffbc92;
-  background: linear-gradient(145deg, #e54f7b55, #f3965d55, #774da25e);
+  --cheat-wash: #ad4b858f;
 }
 
-.cheat-dvm { --cheat-color: #ffabdf; }
+.cheat-dvm { --cheat-color: #ffabdf; --cheat-wash: #63365e78; }
 .cheat-sleep { --cheat-color: #ffc2ca; }
 
-@keyframes cheat-notice-in {
-  from { opacity: 0; transform: translateY(-8px); }
-}
-
 @keyframes cheat-title-in {
-  from { opacity: 0; transform: translateY(7px); }
+  from { opacity: 0; transform: scale(.96); filter: blur(5px); }
 }
 
 @keyframes sunset-breathe {

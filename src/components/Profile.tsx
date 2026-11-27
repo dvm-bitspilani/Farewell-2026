@@ -3,8 +3,11 @@ import { useState, type CSSProperties } from "react";
 import {
   members,
   verticalNames,
+  type Member,
   type Vertical,
 } from "../data/members";
+
+import { useCharacterTransition, type ScanRequest } from "./useCharacterTransition";
 
 import "./Profile.css";
 
@@ -13,41 +16,62 @@ type ProfileProps = {
   index: number;
   direction: number;
   exiting: boolean;
+  scan: ScanRequest | null;
+  onScanComplete: (request: ScanRequest) => void;
   onNavigate: (direction: number) => void;
 };
 
-export default function Profile({
-  vertical, index, direction, exiting, onNavigate,
-}: ProfileProps) {
-  const [failedPhoto, setFailedPhoto] = useState(false);
+const photoMask = (photo: string) =>
+  ({ "--photo-mask": "url(" + JSON.stringify(photo) + ")" } as CSSProperties);
 
+function CharacterPhoto({ person, missing = false }: { person: Member; missing?: boolean }) {
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+  if (missing || failedPhoto === person.photo) {
+    return <span className="profile-photo-missing">Photo unavailable</span>;
+  }
+  return <img src={person.photo} alt={person.name} className="profile-photo"
+    draggable={false} onError={() => setFailedPhoto(person.photo)} />;
+}
+
+export default function Profile({
+  vertical, index, direction, exiting, scan, onScanComplete, onNavigate,
+}: ProfileProps) {
   const people = members[vertical];
   const person = people[index];
+
+  const { root, prepared, hasNavigated } =
+    useCharacterTransition({ vertical, index }, scan, onScanComplete);
+  const incoming = prepared && members[prepared.request.vertical][prepared.request.index];
 
   if (!person) return null;
 
   return (
-    <div className={`profile-container ${exiting ? "profile-exiting" : ""} ${direction < 0 ? "profile-reverse" : ""}`}
+    <div ref={root} style={{ "--fragment-drift": (prepared?.request.direction ?? 1) * -1 } as CSSProperties}
+      className={`profile-container ${prepared ? "character-switching" : ""} ${hasNavigated ? "character-swapped" : ""} ${exiting ? "profile-exiting" : ""} ${direction < 0 ? "profile-reverse" : ""}`}
       inert={exiting}>
       <div className="profile-photo-container">
-        <div className="profile-graffiti" aria-hidden="true">
-          {verticalNames[vertical]}
-          <span className="graffiti-spray" />
+        <div className="profile-photo-motion character-current" style={photoMask(person.photo)}>
+          <CharacterPhoto person={person} />
         </div>
-        <span className="profile-back-name" aria-hidden="true">{person.name}</span>
-        <div className="profile-photo-motion" style={{ "--photo-mask": "url(" + JSON.stringify(person.photo) + ")" } as CSSProperties}>
-          {failedPhoto ? (
-            <span className="profile-photo-missing">Photo unavailable</span>
-          ) : (
-            <img
-              src={person.photo}
-              alt={person.name}
-              className="profile-photo"
-              draggable={false}
-              onError={() => setFailedPhoto(true)}
-            />
-          )}
-        </div>
+        {incoming && (
+          <>
+            <div className="profile-photo-motion character-incoming" aria-hidden="true">
+              <CharacterPhoto person={incoming} missing={!prepared.image} />
+            </div>
+            <canvas className="character-smoke" aria-hidden="true" />
+            <div className="character-scan-beam" style={photoMask(person.photo)} aria-hidden="true" />
+            <div className="character-reveal-beam" style={photoMask(incoming.photo)} aria-hidden="true" />
+            <div className="character-brackets" aria-hidden="true">
+              <i /><i /><i /><i />
+            </div>
+            <span className="character-status character-scanning" aria-hidden="true">
+              SCANNING {verticalNames[vertical].toUpperCase()}
+            </span>
+            <span className="character-status character-identified" aria-hidden="true">
+              {verticalNames[prepared.request.vertical].toUpperCase()} IDENTIFIED
+            </span>
+          </>
+        )}
       </div>
 
       {/* =========================================
@@ -106,7 +130,7 @@ export default function Profile({
           <button
             className="profile-arrow previous"
             onClick={() => onNavigate(-1)}
-            disabled={people.length <= 1}
+            aria-disabled={!!scan}
             aria-label="Previous person"
           >
             <svg viewBox="0 0 40 40">
@@ -118,19 +142,35 @@ export default function Profile({
 
           {/* Person's name */}
 
-          <h1
-            key={person.name}
-            className="profile-name"
-          >
-            {person.name}
-          </h1>
+          <div className="profile-name-slot" aria-live="polite">
+            <h1 className="profile-name profile-name-current">
+              <span className={prepared ? "profile-name-accessible" : undefined}>{person.name}</span>
+              {prepared && <span className="name-outgoing-glyphs" aria-hidden="true">{person.name}</span>}
+            </h1>
+            {incoming && (
+              <>
+                <span className="profile-name profile-name-incoming name-incoming-glyphs" aria-hidden="true">
+                  {incoming.name}
+                </span>
+                <span className="profile-name-glint" aria-hidden="true" />
+                <span className="name-fragments" aria-hidden="true">
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <i key={i} style={{
+                      left: `${9 + i * 5.2}%`, top: `${24 + (i * 19) % 55}%`,
+                      animationDelay: `${260 + i % 5 * 19}ms`,
+                    }} />
+                  ))}
+                </span>
+              </>
+            )}
+          </div>
 
           {/* Next person */}
 
           <button
             className="profile-arrow next"
             onClick={() => onNavigate(1)}
-            disabled={people.length <= 1}
+            aria-disabled={!!scan}
             aria-label="Next person"
           >
             <svg viewBox="0 0 40 40">
