@@ -1,0 +1,165 @@
+/* =========================================
+   MAIN WHEEL CONTAINER
+   ========================================= */
+
+.wheel-container {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  width: min(64vh, 80vw);
+  aspect-ratio: 1;
+
+  transform: translate(-50%, -50%);
+
+  z-index: 5;
+
+  user-select: none;
+  pointer-events: none;
+
+  transition:
+    left 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================
+   OPENED WHEEL POSITION
+   ========================================= */
+
+.wheel-container.wheel-open {
+  left: 14%;
+
+  width: min(29vh, 25vw);
+}
+
+.wheel-svg {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+
+  pointer-events: none;
+}
+
+/* =========================================
+   INDIVIDUAL SECTIONS
+   ========================================= */
+
+.wheel-section {
+  cursor: pointer;
+  outline: none;
+
+  transition: opacity 450ms ease;
+}
+
+.section-base {
+  stroke: #30262e;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+
+  pointer-events: all;
+}
+
+/* =========================================
+   SECTION HIGHLIGHT
+   ========================================= */
+
+.section-highlight,
+.section-active-border {
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition: opacity 200ms ease;
+}
+
+/* Softer outer pink glow */
+
+.section-active-border {
+  filter:
+    drop-shadow(0 0 5px #ff377b88)
+    drop-shadow(0 0 12px #e52c6844);
+}
+
+/* Hover and selected states */
+
+.wheel-section:hover .section-highlight,
+.wheel-section:hover .section-active-border,
+.wheel-section:focus-visible .section-highlight,
+.wheel-section:focus-visible .section-active-border,
+.section-selected .section-highlight,
+.section-selected .section-active-border {
+  opacity: 1;
+}
+
+/* =========================================
+   UNSELECTED SECTIONS
+   ========================================= */
+
+.wheel-open .wheel-section:not(.section-selected) {
+  opacity: 0.65;
+}
+
+.wheel-open
+  .wheel-section:not(.section-selected):hover {
+  opacity: 1;
+}
+
+/* =========================================
+   SECTION ICONS
+   ========================================= */
+
+.wheel-icon-position {
+  pointer-events: none;
+}
+
+/* =========================================
+   CENTRAL DVM LOGO
+   ========================================= */
+
+.wheel-center {
+  pointer-events: all;
+
+  cursor: pointer;
+  outline: none;
+}
+
+.wheel-center-logo {
+  pointer-events: none;
+
+  filter: drop-shadow(0 4px 3px #0006);
+}
+
+.wheel-center:focus-visible circle {
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+/* =========================================
+   RESPONSIVENESS
+   ========================================= */
+
+@media (max-width: 600px) {
+  .wheel-container {
+    width: min(88vw, 64vh);
+  }
+
+  .wheel-container.wheel-open {
+    left: 16%;
+    width: 25vw;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+   ========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-container,
+  .wheel-section {
+    transition: none;
+  }
+}
