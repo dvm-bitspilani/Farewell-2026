@@ -30,3 +30,11 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Live chat
+
+Run `npm run dev` for local development. Open the same address in two browser tabs to try the shared chat.
+
+For a shared deployment, run `npm run build` and then `npm start` on a Node.js host using Node 24 or later. The server serves both the built site and the chat API on the same address. It listens on `PORT` (default `4173`). A static-only deployment can display the site, but live chat needs the Node server. Deploy a single server instance to keep all visitors in the same room.
+
+Chat is anonymous and keeps the latest 50 messages in memory until the server restarts. Cheat codes only affect the browser that enters them.

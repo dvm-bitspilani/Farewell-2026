@@ -31,6 +31,8 @@ function shouldPlayIntro() {
 
 import "./App.css";
 
+type ChatMessage = { id: string; text: string };
+
 function App() {
   const [target, setTarget] = useState<ProfileView | null>(null);
   const [profile, setProfile] = useState<ProfileView | null>(null);
@@ -130,23 +132,62 @@ function App() {
   };
 
   const [message, setMessage] = useState("");
-
-  const [messages, setMessages] = useState<string[]>([
-    "Insert::RPM,Deadline,sleep,DVM"
-  ]);
-
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [connected, setConnected] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [chatError, setChatError] = useState("");
   const chatRef = useRef<HTMLDivElement>(null);
 
-  const sendMessage = () => {
-    if (!message.trim()) return;
+  useEffect(() => {
+    const stream = new EventSource("/api/chat/events");
+    stream.onopen = () => setConnected(true);
+    stream.onerror = () => setConnected(false);
+    stream.addEventListener("history", (event: MessageEvent<string>) => {
+      setMessages(JSON.parse(event.data) as ChatMessage[]);
+    });
+    stream.addEventListener("chat", (event: MessageEvent<string>) => {
+      const entry = JSON.parse(event.data) as ChatMessage;
+      setMessages(current => [...current.slice(-49), entry]);
+    });
+    return () => stream.close();
+  }, []);
 
-    const command = message.trim().toUpperCase();
+  const sendMessage = async () => {
+    const text = message.trim();
+    if (!text) return;
+
+    const command = text.toUpperCase();
     if (Object.hasOwn(cheats, command)) {
       if (!effect) setCheat(command as Cheat);
-    } else {
-      setMessages((prev) => [...prev, message.trim()]);
+      setMessage("");
+      return;
     }
-    setMessage("");
+
+    if (sending) return;
+    if (!connected) {
+      setChatError("Chat reconnecting. Try again shortly.");
+      return;
+    }
+
+    setSending(true);
+    setChatError("");
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(text),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) {
+        setChatError(response.status === 429 ? "Wait a moment before sending again." : "Message failed to send.");
+        return;
+      }
+      setMessage(current => current === message ? "" : current);
+    } catch {
+      setChatError("Message failed to send.");
+    } finally {
+      setSending(false);
+    }
   };
 
   useEffect(() => {
@@ -245,14 +286,19 @@ function App() {
         {/* Bottom left chat */}
 
         <div className="chat-container">
+          <div className="chat-status" role="status">
+            {chatError || (connected ? "Live chat" : "Connecting to chat?")}
+          </div>
           <div
             className="chat-messages"
             ref={chatRef}
+            role="log"
+            aria-label="Live chat messages"
           >
-            {messages.map((text, index) => (
+            {messages.map(({ id, text }) => (
               <div
                 className="chat-message"
-                key={index}
+                key={id}
               >
                 {text}
               </div>
@@ -263,13 +309,14 @@ function App() {
             className="chat-input-container"
             onSubmit={(event) => {
               event.preventDefault();
-              sendMessage();
+              void sendMessage();
             }}
           >
             <input
               type="text"
               className="chat-input"
-              placeholder="Type something"
+              placeholder="Message or cheat code"
+              aria-label="Message or cheat code"
               value={message}
               onChange={(event) =>
                 setMessage(event.target.value)

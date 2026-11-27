@@ -402,3 +402,12 @@ body,
   .effect-deadline .background { animation: none; }
   .sunset-light { opacity: .25; }
 }
+
+.chat-status {
+  align-self: flex-start;
+  padding: .2em .55em;
+  border-radius: 2px;
+  background: #181019d9;
+  color: #f5dbef;
+  font-size: .78em;
+}
