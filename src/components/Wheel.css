@@ -163,3 +163,50 @@
     transition: none;
   }
 }
+.wheel-streak,
+.wheel-shockwave {
+  fill: none;
+  stroke: #ff8bb4;
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.wheel-streak {
+  stroke-linecap: round;
+  stroke-dasharray: .18 1.82;
+  filter: drop-shadow(0 0 5px #ff4c9a);
+  animation: wheel-streak 550ms ease-out both;
+}
+
+.wheel-shockwave {
+  transform-origin: 250px 250px;
+  animation: wheel-shockwave 550ms ease-out both;
+}
+
+.intro-ring {
+  opacity: 0;
+  animation: none;
+}
+
+.effect-dvm .wheel-center-logo {
+  animation: logo-glow 2.6s ease both;
+}
+
+@keyframes wheel-streak {
+  from { stroke-dashoffset: .18; }
+  to { stroke-dashoffset: -1; opacity: 0; }
+}
+
+@keyframes wheel-shockwave {
+  from { opacity: .55; }
+  to { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes logo-glow {
+  45% { filter: drop-shadow(0 0 14px #ff99d5) drop-shadow(0 0 5px #fff); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-streak, .wheel-shockwave { display: none; }
+  .effect-dvm .wheel-center-logo { animation: none; filter: drop-shadow(0 0 8px #ff99d5); }
+}

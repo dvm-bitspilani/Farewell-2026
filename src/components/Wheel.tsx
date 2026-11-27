@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 
 import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
@@ -109,6 +109,7 @@ export default function Wheel({
   onClose,
 }: WheelProps) {
   const id = useId();
+  const [locked, setLocked] = useState<Vertical | null>(null);
 
   const rotor = useRef<SVGGElement>(null);
 
@@ -156,6 +157,11 @@ export default function Wheel({
   useEffect(() => {
     let frame = 0;
     let previous = 0;
+    let velocity = 0;
+    let started = 0;
+    let lastSelection: Vertical | null = null;
+    let startAngle = 0;
+    let settled = false;
 
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -172,25 +178,31 @@ export default function Wheel({
         ? 1
         : 1 - Math.exp(-8 * dt);
 
-      /* Wheel rotation */
+      if (lastSelection !== active.current) {
+        lastSelection = active.current;
+        started = time;
+        startAngle = angle.current;
+        settled = false;
+        setLocked(null);
+      }
 
-      if (active.current) {
-        angle.current +=
-          (target.current - angle.current) * ease;
+      const elapsed = time - started;
+      if (lastSelection) {
+        velocity = 0;
+        const progress = reduced.matches ? 1 : Math.min(elapsed / 480, 1);
+        const remaining = progress - 1;
+        const lock = 1 + 2.25 * remaining ** 3 + 1.25 * remaining ** 2;
+        angle.current = startAngle + (target.current - startAngle) * lock;
 
-        if (
-          Math.abs(target.current - angle.current) <
-          0.05
-        ) {
-          angle.current = target.current;
+        if (progress === 1 && !settled) {
+          settled = true;
+          setLocked(lastSelection);
         }
-      } else if (
-        !hovered.current &&
-        !focused.current &&
-        !reduced.matches
-      ) {
-        angle.current =
-          (angle.current + ROTATION_SPEED * dt) % 360;
+      } else {
+        const paused = hovered.current || focused.current || reduced.matches ||
+          rotor.current?.closest(".intro-playing");
+        velocity += ((paused ? 0 : ROTATION_SPEED) - velocity) * (1 - Math.exp(-5 * dt));
+        if (!reduced.matches) angle.current = (angle.current + velocity * dt) % 360;
       }
 
       rotor.current?.setAttribute(
@@ -201,7 +213,7 @@ export default function Wheel({
       /* Individual section animations */
 
       sections.forEach((s, i) => {
-        const goal = active.current === s.id ? 1 : 0;
+        const goal = lastSelection === s.id && (reduced.matches || elapsed >= 320) ? 1 : 0;
 
         let e =
           expansion.current[i] +
@@ -211,6 +223,7 @@ export default function Wheel({
           e = goal;
         }
 
+        const geometryChanged = expansion.current[i] !== e;
         expansion.current[i] = e;
 
         // Extend only the outer radius.
@@ -225,6 +238,10 @@ export default function Wheel({
 
         if (!g) return;
 
+        g.querySelector(".wheel-icon-rotation")?.setAttribute(
+          "transform", "rotate(" + -angle.current + ")"
+        );
+        if (!geometryChanged) return;
         const d = shape(a, b, r);
 
         g.querySelector(".section-base")?.setAttribute(
@@ -239,6 +256,8 @@ export default function Wheel({
         g.querySelector(
           ".section-active-border"
         )?.setAttribute("d", arc(a, b, r));
+
+        g.querySelector(".wheel-streak")?.setAttribute("d", arc(a, b, r));
 
         // Gradient follows the extended outer radius.
 
@@ -257,15 +276,6 @@ export default function Wheel({
             ICON_RADIUS + 65 * e,
             a + 30
           )})`
-        );
-
-        // Keep icons upright.
-
-        g.querySelector(
-          ".wheel-icon-rotation"
-        )?.setAttribute(
-          "transform",
-          `rotate(${-angle.current})`
         );
 
         // Slightly enlarge selected icon.
@@ -429,81 +439,97 @@ export default function Wheel({
             const d = shape(a, b, OUTER_RADIUS);
 
             return (
-              <g
-                key={s.id}
-                ref={(el) => {
-                  groups.current[i] = el;
-                }}
-                className={`wheel-section ${
-                  selected === s.id
-                    ? "section-selected"
-                    : ""
-                }`}
-                role="button"
-                tabIndex={0}
-                aria-label={s.name}
-                aria-pressed={selected === s.id}
-                onClick={() => onSelect(s.id)}
-                onKeyDown={(e) => {
-                  if (
-                    e.key === "Enter" ||
-                    e.key === " "
-                  ) {
-                    e.preventDefault();
-                    onSelect(s.id);
-                  }
-                }}
-              >
-                {/* Base section */}
-
-                <path
-                  className="section-base"
-                  d={d}
-                  fill={`url(#${id}-normal)`}
-                />
-
-                {/* Hover / selected gradient */}
-
-                <path
-                  className="section-highlight"
-                  d={d}
-                  fill={`url(#${id}-active-${i})`}
-                />
-
-                {/* Glowing outer edge */}
-
-                <path
-                  className="section-active-border"
-                  d={arc(a, b, OUTER_RADIUS)}
-                  fill="none"
-                  stroke="#ff377b"
-                  strokeWidth="3"
-                />
-
-                {/* Section icon */}
-
+              <g key={s.id} className="wheel-assembly">
                 <g
-                  className="wheel-icon-position"
-                  transform={`translate(${point(
-                    ICON_RADIUS,
-                    a + 30
-                  )})`}
+                  ref={(el) => {
+                    groups.current[i] = el;
+                  }}
+                  className={`wheel-section ${
+                    selected === s.id
+                      ? "section-selected"
+                      : ""
+                  }`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={s.name}
+                  aria-pressed={selected === s.id}
+                  onClick={() => onSelect(s.id)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" ||
+                      e.key === " "
+                    ) {
+                      e.preventDefault();
+                      onSelect(s.id);
+                    }
+                  }}
                 >
-                  <g className="wheel-icon-rotation">
-                    <image
-                      href={s.icon}
-                      x={-s.size / 2}
-                      y={-s.size / 2}
-                      width={s.size}
-                      height={s.size}
-                      preserveAspectRatio="xMidYMid meet"
-                    />
+                  {/* Base section */}
+
+                  <path
+                    className="section-base"
+                    d={d}
+                    fill={`url(#${id}-normal)`}
+                  />
+
+                  {/* Hover / selected gradient */}
+
+                  <path
+                    className="section-highlight"
+                    d={d}
+                    fill={`url(#${id}-active-${i})`}
+                  />
+
+                  {/* Glowing outer edge */}
+
+                  <path
+                    className="section-active-border"
+                    d={arc(a, b, OUTER_RADIUS)}
+                    fill="none"
+                    stroke="#ff377b"
+                    strokeWidth="3"
+                  />
+
+                  {locked === s.id && selected === s.id && (
+                    <path className="wheel-streak"
+                      d={arc(a, b, OUTER_RADIUS)}
+                      ref={element => {
+                        element?.setAttribute("d", arc(a, b, OUTER_RADIUS + EXTENSION * expansion.current[i]));
+                      }}
+                      pathLength="1" />
+                  )}
+
+                  {/* Section icon */}
+
+                  <g
+                    className="wheel-icon-position"
+                    transform={`translate(${point(
+                      ICON_RADIUS,
+                      a + 30
+                    )})`}
+                  >
+                    <g className="wheel-icon-rotation">
+                      <image
+                        href={s.icon}
+                        x={-s.size / 2}
+                        y={-s.size / 2}
+                        width={s.size}
+                        height={s.size}
+                        preserveAspectRatio="xMidYMid meet"
+                      />
+                    </g>
                   </g>
-                </g>
+              </g>
               </g>
             );
           })}
         </g>
+
+        {locked && locked === selected && (
+          <circle key={locked} className="wheel-shockwave" cx={CENTER} cy={CENTER} r="91" />
+        )}
+
+        <circle className="intro-ring wheel-shockwave" cx={CENTER} cy={CENTER} r="91" />
 
         {/* Stationary central DVM logo */}
 

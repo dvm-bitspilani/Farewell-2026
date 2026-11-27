@@ -13,20 +13,6 @@
 
   z-index: 4;
 
-  animation: profile-enter 800ms
-    cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
-}
-
-@keyframes profile-enter {
-  from {
-    opacity: 0;
-    transform: translateX(45px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
 }
 
 /* =========================================
@@ -57,19 +43,6 @@
   user-select: none;
   pointer-events: none;
 
-  animation: photo-enter 450ms ease both;
-}
-
-@keyframes photo-enter {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* =========================================
@@ -332,21 +305,6 @@
     2px -2px black,
     -2px 2px black;
 
-  animation: name-enter 350ms ease both;
-}
-
-@keyframes name-enter {
-  from {
-    opacity: 0;
-
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-
-    transform: translateY(0);
-  }
 }
 
 /* =========================================
@@ -472,4 +430,169 @@
   .shimmer-particle {
     opacity: 0.35;
   }
+}
+.profile-container {
+  --slide: 28px;
+  animation: character-in 460ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.profile-reverse { --slide: -28px; }
+
+.profile-container.profile-exiting {
+  pointer-events: none;
+  animation: character-out 220ms ease-in both;
+}
+
+.profile-photo-container { isolation: isolate; }
+
+.profile-photo-motion {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+}
+
+.profile-photo {
+  grid-area: 1 / 1;
+  animation: character-light 540ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.profile-photo-motion:has(.profile-photo)::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 36%, color-mix(in srgb, var(--profile-accent) 50%, white) 49%, transparent 62%);
+  mask-image: var(--photo-mask);
+  mask-size: contain;
+  mask-position: center bottom;
+  mask-repeat: no-repeat;
+  mix-blend-mode: screen;
+  animation: character-sweep 540ms ease-out both;
+  pointer-events: none;
+}
+
+.profile-photo-missing {
+  align-self: center;
+  color: #f6e4ef;
+  text-shadow: 0 2px 6px #000;
+  font: 600 clamp(12px, 1.4vw, 20px) system-ui, sans-serif;
+}
+
+.profile-graffiti,
+.profile-back-name {
+  position: absolute;
+  inset: 10% -10% auto;
+  color: var(--profile-accent);
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.profile-graffiti {
+  font: italic 900 clamp(22px, 4vw, 76px)/.9 Impact, sans-serif;
+  transform: rotate(-9deg) skewX(-10deg);
+  color: #ee97cb;
+  text-shadow: 2px 2px #a769d7, -3px -2px #ffad7d;
+  opacity: .46;
+  padding: 8% 4% 18%;
+  animation: graffiti-paint 520ms ease-out both;
+}
+
+.graffiti-spray,
+.graffiti-spray::after {
+  position: absolute;
+  pointer-events: none;
+}
+
+.graffiti-spray {
+  inset: 0;
+  background: radial-gradient(circle at 22% 44%, #ffa5cb 0 1px, transparent 2px),
+    radial-gradient(circle at 76% 36%, #f9ad87 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 65%, #b475ef 0 1px, transparent 2px);
+  animation: paint-specks 580ms ease-out both;
+}
+
+.graffiti-spray::after {
+  content: "";
+  top: 66%;
+  left: 29%;
+  width: 3px;
+  height: 17%;
+  border-radius: 0 0 100% 100%;
+  background: currentColor;
+  box-shadow: 24px -4px #a769d7;
+  transform-origin: top;
+  animation: paint-drip 620ms .42s both;
+}
+
+.profile-back-name {
+  top: 60%;
+  opacity: .24;
+  font: 900 clamp(16px, 2.8vw, 52px)/1 Impact, sans-serif;
+}
+
+.profile-name { animation: masked-name 410ms .1s both; }
+.profile-details > div, .profile-message { animation: detail-in 320ms ease-out both; }
+.profile-details > div:first-child { animation-delay: .15s; }
+.profile-details > div:nth-child(2) { animation-delay: .2s; }
+.profile-message { animation-delay: .25s; }
+
+@keyframes character-in {
+  from { opacity: 0; transform: translateX(var(--slide)); filter: blur(3px); }
+}
+
+@keyframes character-out {
+  to { opacity: 0; transform: translateX(calc(var(--slide) * -1)); filter: blur(4px); }
+}
+
+@keyframes character-light {
+  from { filter: brightness(.07); transform: translateY(14px); }
+  65% { filter: brightness(1.12) drop-shadow(0 0 7px var(--profile-accent)); }
+  to { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--profile-accent) 65%, transparent)); }
+}
+
+@keyframes character-sweep {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); opacity: 0; }
+  45% { clip-path: polygon(40% 0, 64% 0, 49% 100%, 25% 100%); opacity: .75; }
+  to { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); opacity: 0; }
+}
+
+@keyframes masked-name {
+  from { clip-path: inset(100% 0 0); transform: translateY(8px); }
+  to { clip-path: inset(0 -8px -8px); }
+}
+
+@keyframes detail-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes graffiti-paint {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+@keyframes paint-specks {
+  0%, 100% { opacity: 0; }
+  60% { opacity: 1; }
+}
+
+@keyframes paint-drip {
+  from { transform: scaleY(0); }
+}
+
+@media (max-width: 600px) {
+  .profile-container { left: 33%; right: 4%; top: 19%; bottom: 24%; }
+  .profile-details { font-size: clamp(12px, 3.1vw, 20px); width: 48%; }
+  .profile-name { font-size: clamp(16px, 4vw, 28px); }
+  .profile-card { padding-inline: 0; }
+  .profile-heading { gap: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-container, .profile-container.profile-exiting,
+  .profile-photo, .profile-graffiti, .graffiti-spray, .graffiti-spray::after,
+  .profile-name, .profile-details > div, .profile-message { animation: none; }
+  .profile-photo-motion::after, .graffiti-spray { display: none; }
 }

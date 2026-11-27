@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 
 import {
   members,
@@ -10,43 +10,44 @@ import "./Profile.css";
 
 type ProfileProps = {
   vertical: Vertical;
+  index: number;
+  direction: number;
+  exiting: boolean;
+  onNavigate: (direction: number) => void;
 };
 
 export default function Profile({
-  vertical,
+  vertical, index, direction, exiting, onNavigate,
 }: ProfileProps) {
-  const [index, setIndex] = useState(0);
+  const [failedPhoto, setFailedPhoto] = useState(false);
 
   const people = members[vertical];
   const person = people[index];
 
   if (!person) return null;
 
-  const nextPerson = () => {
-    setIndex((prev) => (prev + 1) % people.length);
-  };
-
-  const previousPerson = () => {
-    setIndex(
-      (prev) =>
-        (prev - 1 + people.length) % people.length
-    );
-  };
-
   return (
-    <div className="profile-container">
-      {/* =========================================
-          PERSON'S PHOTO
-          ========================================= */}
-
+    <div className={`profile-container ${exiting ? "profile-exiting" : ""} ${direction < 0 ? "profile-reverse" : ""}`}
+      inert={exiting}>
       <div className="profile-photo-container">
-        <img
-          key={person.photo}
-          src={person.photo}
-          alt={person.name}
-          className="profile-photo"
-          draggable={false}
-        />
+        <div className="profile-graffiti" aria-hidden="true">
+          {verticalNames[vertical]}
+          <span className="graffiti-spray" />
+        </div>
+        <span className="profile-back-name" aria-hidden="true">{person.name}</span>
+        <div className="profile-photo-motion" style={{ "--photo-mask": "url(" + JSON.stringify(person.photo) + ")" } as CSSProperties}>
+          {failedPhoto ? (
+            <span className="profile-photo-missing">Photo unavailable</span>
+          ) : (
+            <img
+              src={person.photo}
+              alt={person.name}
+              className="profile-photo"
+              draggable={false}
+              onError={() => setFailedPhoto(true)}
+            />
+          )}
+        </div>
       </div>
 
       {/* =========================================
@@ -104,7 +105,7 @@ export default function Profile({
 
           <button
             className="profile-arrow previous"
-            onClick={previousPerson}
+            onClick={() => onNavigate(-1)}
             disabled={people.length <= 1}
             aria-label="Previous person"
           >
@@ -128,7 +129,7 @@ export default function Profile({
 
           <button
             className="profile-arrow next"
-            onClick={nextPerson}
+            onClick={() => onNavigate(1)}
             disabled={people.length <= 1}
             aria-label="Next person"
           >
