@@ -411,3 +411,28 @@ body,
   color: #f5dbef;
   font-size: .78em;
 }
+
+.chat-message:has(.chat-delete) {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: .5em;
+}
+
+.chat-message > span { min-width: 0; }
+
+.chat-delete {
+  flex: none;
+  padding: .2em .35em;
+  border: 1px solid #f3a3b94d;
+  border-radius: 2px;
+  background: #21121be6;
+  color: #ffd5e0;
+  font: inherit;
+  font-size: .75em;
+  cursor: pointer;
+}
+
+.chat-delete:hover,
+.chat-delete:focus-visible { background: #43233b; }
+.chat-delete:disabled { opacity: .6; cursor: wait; }

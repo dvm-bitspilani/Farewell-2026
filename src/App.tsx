@@ -34,6 +34,23 @@ import "./App.css";
 const useNetlifyChat = import.meta.env.VITE_NETLIFY_CHAT === "true";
 
 type ChatMessage = { id: string; text: string };
+const chatOwnershipKey = "farewell-chat-message-keys";
+
+function readChatKeys(): Record<string, string> | null {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(chatOwnershipKey) ?? "{}");
+    return saved && typeof saved === "object" && !Array.isArray(saved)
+      ? saved as Record<string, string>
+      : {};
+  } catch {
+    return null;
+  }
+}
+
+function makeDeleteToken() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)),
+    byte => byte.toString(16).padStart(2, "0")).join("");
+}
 
 function App() {
   const [target, setTarget] = useState<ProfileView | null>(null);
@@ -138,6 +155,26 @@ function App() {
   const [connected, setConnected] = useState(false);
   const [sending, setSending] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [ownedMessages, setOwnedMessages] = useState(() => readChatKeys() ?? {});
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const deletionRevision = useRef(0);
+
+  useEffect(() => {
+    const update = (event: StorageEvent) => {
+      if (event.key === chatOwnershipKey) setOwnedMessages(readChatKeys() ?? {});
+    };
+    window.addEventListener("storage", update);
+    return () => window.removeEventListener("storage", update);
+  }, []);
+
+  const rememberChatKey = (id: string, token?: string) => {
+    const next = { ...(readChatKeys() ?? ownedMessages) };
+    if (token) next[id] = token;
+    else delete next[id];
+    const retained = Object.fromEntries(Object.entries(next).slice(-100));
+    setOwnedMessages(retained);
+    try { localStorage.setItem(chatOwnershipKey, JSON.stringify(retained)); } catch { /* Storage may be unavailable. */ }
+  };
   const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -150,6 +187,7 @@ function App() {
         if (polling || document.hidden || controller.signal.aborted) return;
         window.clearTimeout(timer);
         polling = true;
+        const revision = deletionRevision.current;
         try {
           const response = await fetch("/api/chat", {
             headers: etag ? { "If-None-Match": etag } : undefined,
@@ -159,7 +197,7 @@ function App() {
           if (response.status !== 304) {
             if (!response.ok) throw new Error("Chat unavailable");
             const history = await response.json() as ChatMessage[];
-            if (controller.signal.aborted) return;
+            if (controller.signal.aborted || revision !== deletionRevision.current) return;
             etag = response.headers.get("ETag");
             setMessages(history);
           }
@@ -197,6 +235,10 @@ function App() {
       const entry = JSON.parse(event.data) as ChatMessage;
       setMessages(current => [...current.slice(-49), entry]);
     });
+    stream.addEventListener("delete", (event: MessageEvent<string>) => {
+      const id = JSON.parse(event.data) as string;
+      setMessages(current => current.filter(item => item.id !== id));
+    });
     return () => stream.close();
   }, []);
 
@@ -217,24 +259,50 @@ function App() {
       return;
     }
 
+    const token = makeDeleteToken();
     setSending(true);
     setChatError("");
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(text),
+        body: JSON.stringify({ text, token }),
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) {
         setChatError(response.status === 429 ? "Wait a moment before sending again." : "Message failed to send.");
         return;
       }
+      const { id } = await response.json() as { id: string };
+      rememberChatKey(id, token);
       setMessage(current => current === message ? "" : current);
     } catch {
       setChatError("Message failed to send.");
     } finally {
       setSending(false);
+    }
+  };
+
+  const deleteMessage = async (id: string) => {
+    const token = ownedMessages[id];
+    if (!token || deletingId) return;
+    setDeletingId(id);
+    setChatError("");
+    try {
+      const response = await fetch("/api/chat", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, token }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok && response.status !== 404) throw new Error("Delete failed");
+      deletionRevision.current++;
+      setMessages(current => current.filter(item => item.id !== id));
+      rememberChatKey(id);
+    } catch {
+      setChatError("Message could not be deleted.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -348,7 +416,13 @@ function App() {
                 className="chat-message"
                 key={id}
               >
-                {text}
+                <span>{text}</span>
+                {ownedMessages[id] && (
+                  <button type="button" className="chat-delete"
+                    disabled={!!deletingId} onClick={() => void deleteMessage(id)}>
+                    {deletingId === id ? "Deleting?" : "Delete"}
+                  </button>
+                )}
               </div>
             ))}
           </div>

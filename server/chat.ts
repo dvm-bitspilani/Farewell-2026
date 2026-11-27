@@ -1,14 +1,12 @@
-﻿import type { IncomingMessage, ServerResponse } from "node:http";
-import { cheats } from "../src/data/cheats.ts";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { canDelete, publicMessage, readChatMutation, type ChatMessage } from "./chatMessage.ts";
 
 const HISTORY_LIMIT = 50;
 const CLIENT_LIMIT = 150;
 const MAX_BODY_BYTES = 2048;
 
-type Message = { id: string; text: string };
-
 export function createChat() {
-  const messages: Message[] = [];
+  const messages: ChatMessage[] = [];
   const clients = new Set<ServerResponse>();
   const lastSent = new Map<string, number>();
 
@@ -16,8 +14,15 @@ export function createChat() {
     res.writeHead(status, { "Cache-Control": "no-store" }).end();
   };
 
-  const broadcast = (name: string, data: Message | Message[]) =>
+  const event = (name: string, data: unknown) =>
     `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
+
+  const broadcast = (name: string, data: unknown) => {
+    const payload = event(name, data);
+    for (const client of clients) {
+      if (!client.write(payload)) client.destroy();
+    }
+  };
 
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const path = req.url?.split("?")[0];
@@ -36,7 +41,7 @@ export function createChat() {
         "Cache-Control": "no-cache, no-transform",
         "X-Accel-Buffering": "no",
       });
-      res.write(broadcast("history", messages));
+      res.write(event("history", messages.map(publicMessage)));
       clients.add(res);
       const heartbeat = setInterval(() => {
         if (!res.write(": heartbeat\n\n")) res.destroy();
@@ -48,7 +53,8 @@ export function createChat() {
       return;
     }
 
-    if (path !== "/api/chat" || req.method !== "POST") {
+    const deleting = req.method === "DELETE";
+    if (path !== "/api/chat" || (req.method !== "POST" && !deleting)) {
       send(res, 405);
       return;
     }
@@ -70,10 +76,21 @@ export function createChat() {
           return;
         }
       }
-      const value: unknown = JSON.parse(body);
-      const text = typeof value === "string" ? value.trim() : "";
-      if (!text || text.length > 250 || Object.hasOwn(cheats, text.toUpperCase())) {
+      const mutation = readChatMutation(JSON.parse(body), deleting);
+      if (!mutation) {
         send(res, 400);
+        return;
+      }
+
+      if (deleting) {
+        const index = messages.findIndex(message => message.id === mutation.id);
+        if (index < 0 || !canDelete(messages[index], mutation.ownerHash)) {
+          send(res, index < 0 ? 404 : 403);
+          return;
+        }
+        messages.splice(index, 1);
+        broadcast("delete", mutation.id);
+        send(res, 204);
         return;
       }
 
@@ -88,14 +105,11 @@ export function createChat() {
       }
       lastSent.set(address, now);
 
-      const message = { id: crypto.randomUUID(), text };
-      messages.push(message);
+      messages.push(mutation);
       if (messages.length > HISTORY_LIMIT) messages.shift();
-      const event = broadcast("chat", message);
-      for (const client of clients) {
-        if (!client.write(event)) client.destroy();
-      }
-      send(res, 201);
+      broadcast("chat", publicMessage(mutation));
+      res.writeHead(201, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(JSON.stringify({ id: mutation.id }));
     } catch {
       if (!res.headersSent && !res.destroyed) send(res, 400);
     }

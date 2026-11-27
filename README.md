@@ -46,3 +46,5 @@ Connect your computer and phone to the same Wi-Fi and run `npm run dev:lan`. Ope
 ### Netlify deployment
 
 Deploy the repository through Netlify's Git integration so Netlify runs the build in `netlify.toml` and bundles the chat function. Uploading just `dist` omits the function. The public site uses a same-origin function and Netlify Blobs for the latest 50 messages, with an update check every three seconds while the page is visible. Production and preview deploy contexts have separate chat histories. The LAN and Node environments continue to stream chat events.
+
+Messages sent after deletion support is deployed can be deleted from the browser that sent them. The browser keeps each deletion key locally, so clearing site data removes access to those controls.
