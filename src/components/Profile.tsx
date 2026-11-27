@@ -24,9 +24,9 @@ type ProfileProps = {
 const photoMask = (photo: string) =>
   ({ "--photo-mask": "url(" + JSON.stringify(photo) + ")" } as CSSProperties);
 
-function CharacterPhoto({ person, missing = false }: { person: Member; missing?: boolean }) {
+function CharacterPhoto({ person }: { person: Member }) {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
-  if (missing || failedPhoto === person.photo) {
+  if (failedPhoto === person.photo) {
     return <span className="profile-photo-missing">Photo unavailable</span>;
   }
   return <img src={person.photo} alt={person.name} className="profile-photo"
@@ -56,7 +56,7 @@ export default function Profile({
         {incoming && (
           <>
             <div className="profile-photo-motion character-incoming" aria-hidden="true">
-              <CharacterPhoto person={incoming} missing={!prepared.image} />
+              <CharacterPhoto person={incoming} />
             </div>
             <canvas className="character-smoke" aria-hidden="true" />
             <div className="character-scan-beam" style={photoMask(person.photo)} aria-hidden="true" />
@@ -97,25 +97,18 @@ export default function Profile({
           className="shimmer-particles"
           aria-hidden="true"
         >
-          {Array.from({ length: 55 }, (_, i) => (
+          {Array.from({ length: 36 }, (_, i) => (
             <span
               key={i}
               className="shimmer-particle"
               style={{
                 left: `${(i * 73.17) % 100}%`,
-
                 top: `${(i * 37.81) % 100}%`,
-
-                width: `${0.7 + (i % 4) * 0.35}px`,
-
-                height: `${0.7 + (i % 4) * 0.35}px`,
-
-                animationDelay: `${
-                  -(i * 0.37) % 8
-                }s`,
-
-                animationDuration: `${3 + (i % 6)}s`,
-              }}
+                "--mote-size": `${1.1 + (i % 5) * .46}px`,
+                "--mote-drift": `${(i % 9 - 4) * 2}px`,
+                animationDelay: `${-(i * .83) % 10}s`,
+                animationDuration: `${4 + (i % 7)}s`,
+              } as CSSProperties}
             />
           ))}
         </div>

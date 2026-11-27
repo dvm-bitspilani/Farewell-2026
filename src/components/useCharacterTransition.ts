@@ -2,7 +2,7 @@
 import { gsap } from "gsap";
 
 import { members, type Vertical } from "../data/members";
-import { createSmoke } from "./characterSmoke";
+import { createSmoke, portraitTiming } from "./characterSmoke";
 
 const TRANSITION_SECONDS = 1.4;
 const DECODE_TIMEOUT_MS = 450;
@@ -34,7 +34,11 @@ export function useCharacterTransition(
 
   useEffect(() => {
     if (!request) return;
-    const image = new Image();
+    const source = members[request.vertical][request.index].photo;
+    const currentImage = root.current?.querySelector<HTMLImageElement>(".character-current img");
+    const image = currentImage?.getAttribute("src") === source && currentImage.naturalWidth
+      ? currentImage
+      : new Image();
     let active = true;
     const finish = (decoded: HTMLImageElement | null) => {
       if (!active) return;
@@ -43,7 +47,7 @@ export function useCharacterTransition(
       setDecoded({ request, image: decoded });
     };
     const timeout = window.setTimeout(() => finish(null), DECODE_TIMEOUT_MS);
-    image.src = members[request.vertical][request.index].photo;
+    if (image !== currentImage) image.src = source;
     void image.decode().then(() => finish(image), () => finish(null));
     return () => {
       active = false;
@@ -71,8 +75,8 @@ export function useCharacterTransition(
 
       if (motion.matches) {
         timeline
-          .to([oldLayer, oldName], { opacity: 0, duration: .15 }, 0)
-          .to([newLayer, newName], { opacity: 1, duration: .15 }, .07);
+          .to([newLayer, newName], { opacity: 1, duration: .17 }, 0)
+          .to([oldLayer, oldName], { opacity: 0, duration: .14 }, .08);
         return;
       }
 
@@ -104,23 +108,30 @@ export function useCharacterTransition(
         },
       }, 0);
 
+      const { scanStart, scanEnd, revealStart, revealEnd, smokeEnd } = portraitTiming;
+      const scanDuration = scanEnd - scanStart;
+      const revealDuration = revealEnd - revealStart;
+
       timeline
         .fromTo(request.direction > 0 ? ".profile-arrow.next svg" : ".profile-arrow.previous svg",
           { scale: .83 }, { scale: 1, duration: .16 }, 0)
         .to(".character-brackets", { opacity: 1, duration: .14 }, 0)
         .to(".character-scanning", { opacity: 1, duration: .12 }, .02)
         .to(".character-scanning", { opacity: 0, duration: .12 }, .50)
-        .to(oldLayer, { filter: "grayscale(1) brightness(.53)", duration: .29 }, .13)
-        .to(oldLayer, { clipPath: "inset(100% 0 0)", duration: .34, ease: "none", immediateRender: false }, .16)
+        .to(oldLayer, { filter: "grayscale(.7) brightness(.75)", duration: .3 }, .13)
+        .fromTo(oldLayer, { clipPath: "inset(0% 0 0)" },
+          { clipPath: "inset(100% 0 0)", duration: scanDuration, ease: "none" }, scanStart)
         .fromTo(".character-scan-beam", { "--scan-y": "0%", opacity: 1 },
-          { "--scan-y": "100%", duration: .34, ease: "none", immediateRender: false }, .16)
-        .set(".character-scan-beam", { opacity: 0 }, .50)
-        .fromTo(newLayer, { opacity: 1, clipPath: "inset(0 0 100%)", filter: "grayscale(1) brightness(.24)" },
-          { clipPath: "inset(0 0 0%)", duration: .48, ease: "power1.inOut" }, .64)
-        .to(newLayer, { filter: "grayscale(0) brightness(1)", duration: .28 }, .93)
-        .fromTo(".character-reveal-beam", { "--scan-y": "0%", opacity: .8 },
-          { "--scan-y": "100%", duration: .38, ease: "none", immediateRender: false }, .81)
-        .set(".character-reveal-beam", { opacity: 0 }, 1.19)
+          { "--scan-y": "100%", duration: scanDuration, ease: "none", immediateRender: false }, scanStart)
+        .to(".character-scan-beam", { opacity: 0, duration: .1 }, scanEnd - .1)
+        .fromTo(newLayer,
+          { opacity: 0, filter: "grayscale(.85) brightness(.68)" },
+          { opacity: 1, duration: revealDuration, ease: "power1.out" }, revealStart)
+        .to(newLayer, { filter: "grayscale(0) brightness(1)", duration: smokeEnd - revealStart - .12 },
+          revealStart + .12)
+        .fromTo(".character-reveal-beam", { "--scan-y": "0%", opacity: .55 },
+          { "--scan-y": "100%", duration: revealDuration, ease: "none", immediateRender: false }, revealStart)
+        .to(".character-reveal-beam", { opacity: 0, duration: .16 }, revealEnd - .08)
         .to(".character-brackets", { opacity: 0, duration: .24 }, 1.13)
         .to(".character-identified", { opacity: 1, duration: .10 }, 1.11)
         .to(".character-identified", { opacity: 0, duration: .12 }, 1.28)

@@ -94,164 +94,53 @@
   isolation: isolate;
 }
 
-.profile-card::before,
-.profile-card::after {
-  content: "";
-
-  position: absolute;
-
-  pointer-events: none;
-}
-
-/* =========================================
-   SOFT AMBIENT GLOW
-   ========================================= */
-
 .profile-card::before {
-  inset: -10% -15%;
-
+  content: "";
+  position: absolute;
+  inset: 22% -6% -4%;
   z-index: -2;
-
-  background: radial-gradient(
-    ellipse at 50% 48%,
-    #a4cdeb38 0%,
-    #7dadd51f 30%,
-    #537da40f 50%,
-    transparent 72%
-  );
-
-  filter: blur(25px);
-
-  animation: ambient-glow 5s ease-in-out infinite;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 28% 62%, #84bdf54a, transparent 53%),
+    radial-gradient(ellipse at 68% 44%, #f19ac64a, transparent 48%),
+    radial-gradient(ellipse at 51% 85%, #ffd69338, transparent 43%);
+  filter: blur(20px);
+  animation: ambient-glow 7s ease-in-out infinite alternate;
 }
 
 @keyframes ambient-glow {
-  0%,
-  100% {
-    opacity: 0.6;
-
-    transform: scale(0.95);
-  }
-
-  50% {
-    opacity: 1;
-
-    transform: scale(1.08);
-  }
+  from { opacity: .65; }
+  to { opacity: 1; }
 }
-
-/* =========================================
-   MOVING SHIMMER EFFECT
-   ========================================= */
-
-.profile-card::after {
-  inset: -15% -10%;
-
-  z-index: -1;
-
-  background: linear-gradient(
-    115deg,
-    transparent 25%,
-    #b4d2f005 38%,
-    #d2ebff21 48%,
-    #ffffff2e 50%,
-    #d2ebff14 54%,
-    transparent 70%
-  );
-
-  background-size: 250% 100%;
-
-  mask-image: radial-gradient(
-    ellipse at center,
-    black 15%,
-    #000c 40%,
-    transparent 75%
-  );
-
-  filter: blur(12px);
-
-  animation: description-shimmer 7s
-    ease-in-out infinite;
-}
-
-@keyframes description-shimmer {
-  0% {
-    background-position: 150% 0;
-    opacity: 0;
-  }
-
-  20%,
-  60% {
-    opacity: 0.7;
-  }
-
-  85%,
-  100% {
-    background-position: -100% 0;
-    opacity: 0;
-  }
-}
-
-/* =========================================
-   FLOATING SHIMMER PARTICLES
-   ========================================= */
 
 .shimmer-particles {
   position: absolute;
-
-  inset: -10% -8%;
-
+  inset: 23% -5% -3%;
   z-index: -1;
-
   overflow: hidden;
   pointer-events: none;
-
-  mask-image: radial-gradient(
-    ellipse at center,
-    black 15%,
-    #000c 45%,
-    transparent 78%
-  );
+  mask-image: radial-gradient(ellipse at center, black 25%, #000d 53%, transparent 80%);
 }
 
 .shimmer-particle {
   position: absolute;
-
+  width: var(--mote-size);
+  height: var(--mote-size);
   border-radius: 50%;
-
-  background: #ebf6ffe6;
-
-  box-shadow:
-    0 0 3px #d2ebffcc,
-    0 0 7px #d2ebff59;
-
-  animation: particle-shimmer
-    ease-in-out infinite;
+  color: #bbe4ff;
+  background: currentColor;
+  box-shadow: 0 0 5px 1px currentColor;
+  animation: particle-glow ease-in-out infinite;
 }
 
-@keyframes particle-shimmer {
-  0%,
-  100% {
-    opacity: 0;
+.shimmer-particle:nth-child(3n + 2) { color: #ffc4e4; }
+.shimmer-particle:nth-child(3n + 3) { color: #ffe0a2; }
 
-    transform: translate(0, 8px) scale(0.7);
-  }
-
-  35% {
-    opacity: 0.65;
-  }
-
-  65% {
-    opacity: 0.3;
-
-    transform: translate(5px, -8px) scale(1);
-  }
-
-  90% {
-    opacity: 0;
-
-    transform: translate(8px, -18px) scale(0.8);
-  }
+@keyframes particle-glow {
+  0% { opacity: .08; transform: translateY(9px) scale(.65); }
+  38% { opacity: .85; }
+  68% { opacity: .38; }
+  100% { opacity: .08; transform: translate(var(--mote-drift), -19px) scale(1.1); }
 }
 
 /* =========================================
@@ -418,7 +307,6 @@
   .profile-photo,
   .profile-name,
   .profile-card::before,
-  .profile-card::after,
   .shimmer-particle {
     animation: none;
   }
@@ -429,7 +317,7 @@
 }
 .profile-container {
   --slide: 28px;
-  animation: character-in 460ms cubic-bezier(.22, 1, .36, 1) both;
+  animation: character-in 220ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .profile-reverse { --slide: -28px; }
@@ -451,22 +339,8 @@
 
 .profile-photo {
   grid-area: 1 / 1;
-  animation: character-light 540ms cubic-bezier(.22, 1, .36, 1) both;
-}
-
-.profile-photo-motion:has(.profile-photo)::after {
-  content: "";
-  grid-area: 1 / 1;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(105deg, transparent 36%, color-mix(in srgb, var(--profile-accent) 50%, white) 49%, transparent 62%);
-  mask-image: var(--photo-mask);
-  mask-size: contain;
-  mask-position: center bottom;
-  mask-repeat: no-repeat;
-  mix-blend-mode: screen;
-  animation: character-sweep 540ms ease-out both;
-  pointer-events: none;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--profile-accent) 65%, transparent));
+  animation: character-freeze 620ms ease-out both;
 }
 
 .profile-photo-missing {
@@ -476,30 +350,41 @@
   font: 600 clamp(12px, 1.4vw, 20px) system-ui, sans-serif;
 }
 
-.profile-name { animation: masked-name 410ms .1s both; }
+.profile-name { animation: masked-name 300ms .28s both; }
 .profile-details > div, .profile-message { animation: detail-in 320ms ease-out both; }
 .profile-details > div:first-child { animation-delay: .15s; }
 .profile-details > div:nth-child(2) { animation-delay: .2s; }
 .profile-message { animation-delay: .25s; }
 
 @keyframes character-in {
-  from { opacity: 0; transform: translateX(var(--slide)); filter: blur(3px); }
+  from { opacity: 0; transform: translateX(calc(var(--slide) * .4)); }
 }
 
 @keyframes character-out {
   to { opacity: 0; transform: translateX(calc(var(--slide) * -1)); filter: blur(4px); }
 }
 
-@keyframes character-light {
-  from { filter: brightness(.07); transform: translateY(14px); }
-  65% { filter: brightness(1.12) drop-shadow(0 0 7px var(--profile-accent)); }
-  to { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--profile-accent) 65%, transparent)); }
-}
+@keyframes character-freeze {
+  0% {
+    opacity: .55;
+    transform: translateY(8px) scale(1.025);
+    filter: saturate(.58) brightness(.8) drop-shadow(0 0 1px var(--profile-accent));
+  }
 
-@keyframes character-sweep {
-  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); opacity: 0; }
-  45% { clip-path: polygon(40% 0, 64% 0, 49% 100%, 25% 100%); opacity: .75; }
-  to { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); opacity: 0; }
+  28% {
+    opacity: 1;
+    transform: none;
+    filter: saturate(.65) drop-shadow(0 0 3px var(--profile-accent));
+  }
+
+  52% {
+    filter: saturate(.8) drop-shadow(0 0 2px var(--profile-accent))
+      drop-shadow(0 0 8px var(--profile-accent));
+  }
+
+  100% {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--profile-accent) 65%, transparent));
+  }
 }
 
 @keyframes masked-name {
@@ -523,7 +408,6 @@
   .profile-container, .profile-container.profile-exiting,
   .profile-photo,
   .profile-name, .profile-details > div, .profile-message { animation: none; }
-  .profile-photo-motion::after { display: none; }
 }
 
 .profile-name-slot {
@@ -550,14 +434,6 @@
 .character-switching .profile-name,
 .character-swapped .profile-name {
   animation: none;
-}
-
-.character-switching .profile-photo-motion::after,
-.character-swapped .profile-photo-motion::after { display: none; }
-
-.character-switching .profile-photo,
-.character-swapped .profile-photo {
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--profile-accent) 65%, transparent));
 }
 
 .character-incoming,

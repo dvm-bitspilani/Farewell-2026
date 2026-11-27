@@ -76,10 +76,7 @@ function App() {
     const reduced = matchMedia(motionQuery).matches;
     const wheelSelection = target && target.vertical !== profile?.vertical;
     const delay = reduced ? 0 : wheelSelection ? 340 : profile ? 220 : 0;
-    const timer = window.setTimeout(() => {
-      setProfile(target);
-      if (target) setScan({ ...target, direction: 1 });
-    }, delay);
+    const timer = window.setTimeout(() => setProfile(target), delay);
     return () => window.clearTimeout(timer);
   }, [profile, target]);
 
