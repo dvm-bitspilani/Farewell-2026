@@ -72,37 +72,6 @@ body,
   z-index: 10;
 }
 /* =========================================
-   TOP LEFT SKILL BARS
-   ========================================= */
-
-.top-left {
-  position: absolute;
-
-  top: 4%;
-  left: 2.5%;
-
-  width: 16%;
-  height: auto;
-
-  object-fit: contain;
-
-  user-select: none;
-  pointer-events: none;
-
-  z-index: 10;
-  transition: opacity 220ms ease, visibility 220ms;
-}
-
-.profile-open .top-left {
-  opacity: 0;
-  visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .top-left { transition: none; }
-}
-
-/* =========================================
    BOTTOM LEFT CHAT
    ========================================= */
 
@@ -256,12 +225,6 @@ body,
    ========================================= */
 
 @media (max-width: 600px) {
-  .top-left {
-    width: 30%;
-    top: 3%;
-    left: 3%;
-  }
-
   .chat-container {
     width: 48%;
     left: 3%;
@@ -446,3 +409,239 @@ body,
 .chat-delete:hover,
 .chat-delete:focus-visible { background: #43233b; }
 .chat-delete:disabled { opacity: .6; cursor: wait; }
+
+.farewell-layout .background {
+  filter: brightness(.76) saturate(1.15);
+}
+
+.farewell-layout .background-overlay {
+  background: linear-gradient(180deg, #4a20532e, transparent 42%, #1b122d77),
+    linear-gradient(90deg, #15102182, transparent 50%, #3d172616);
+}
+
+.farewell-layout .environment {
+  background: linear-gradient(135deg, #71339355, #f4895a45 52%, #de497929);
+  mix-blend-mode: screen;
+}
+
+.vertical-directory {
+  position: absolute;
+  z-index: 10;
+  top: 5%;
+  left: 2.35%;
+  width: min(21vw, 285px);
+  display: grid;
+  gap: clamp(4px, .6dvh, 7px);
+  padding-left: 14px;
+}
+
+.vertical-directory button {
+  position: relative;
+  min-height: clamp(20px, 3.2dvh, 36px);
+  padding: .18rem .45rem .18rem 1.5rem;
+  border: 2px solid #171016;
+  border-radius: 4px;
+  color: #160f19;
+  cursor: pointer;
+  font: 900 clamp(11px, 1.2vw, 19px)/1 Impact, "Arial Black", sans-serif;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+  box-shadow: 1px 2px 0 #07050ad9, inset 0 1px #fff8;
+}
+
+.vertical-directory button:hover,
+.vertical-directory button[aria-pressed="true"] {
+  border-color: #fff5dd;
+  box-shadow: 0 0 12px #ffb0c577, inset 0 1px #fff8;
+}
+
+.directory-icon {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: clamp(22px, 3.1dvh, 34px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border: 1px solid #fff5dd8f;
+  border-radius: 50%;
+  background: #17151e;
+}
+
+.directory-icon img { width: 68%; height: 68%; object-fit: contain; }
+
+.farewell-sidebar {
+  position: absolute;
+  z-index: 10;
+  left: 2.35%;
+  bottom: 3.5%;
+  width: min(28vw, 405px);
+  display: grid;
+  gap: 8px;
+}
+
+.farewell-sidebar .chat-container {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  font-size: clamp(10px, .94vw, 15px);
+}
+
+.farewell-sidebar .chat-messages {
+  min-height: 3.6em;
+  max-height: min(10em, 18dvh);
+}
+
+.mission-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
+.farewell-map {
+  position: relative;
+  min-height: 100px;
+  aspect-ratio: 1.5;
+  isolation: isolate;
+  overflow: hidden;
+  border: 3px solid #131018;
+  border-radius: 7px;
+  background: #39404a;
+  box-shadow: 0 2px 9px #0f0917aa;
+}
+
+.map-grid {
+  position: absolute;
+  inset: -26%;
+  transform: rotate(-17deg);
+  background:
+    linear-gradient(112deg, transparent 0 62%, #203d52 62% 68%, transparent 68%),
+    repeating-linear-gradient(90deg, transparent 0 10px, #8d9299 10px 12px, transparent 12px 20px),
+    repeating-linear-gradient(0deg, #090d1450 0 10px, #979ba2 10px 12px, #303640 12px 18px);
+}
+
+.map-grid span {
+  position: absolute;
+  height: 5px;
+  background: #aaaeb4;
+  box-shadow: 0 1px 0 #262831, 0 -1px 0 #262831;
+  transform-origin: left center;
+}
+
+.map-north {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  color: #fff;
+  font: 900 13px/1 monospace;
+  text-shadow: 1px 1px 2px #000;
+  pointer-events: none;
+}
+
+.map-pin {
+  position: absolute;
+  width: 18px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #15121b;
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px #fff5;
+}
+
+.map-pin[aria-pressed="true"] {
+  z-index: 1;
+  width: 27px;
+  border-color: #fff;
+  border-radius: 5px;
+  box-shadow: 0 0 10px #ff93df, 0 2px 3px #160c1d;
+}
+
+.map-pin img { width: 100%; filter: drop-shadow(0 1px 2px #100414); }
+
+.map-meter {
+  position: absolute;
+  bottom: 3px;
+  left: 4px;
+  right: 4px;
+  height: 5px;
+  border: 1px solid #15121a;
+  background: linear-gradient(90deg, #88bb70 58%, #6dc0ff 58% 76%, #ffd25d 76%);
+  pointer-events: none;
+}
+
+.mission-brief {
+  align-self: stretch;
+  border: 1px solid #eee0ce72;
+  border-radius: 6px;
+  padding: clamp(6px, .8vw, 13px);
+  background: #18131be8;
+  color: #fff6e8;
+  font: 600 clamp(10px, .95vw, 15px)/1.35 system-ui, sans-serif;
+}
+
+.mission-brief h2 {
+  margin: 0 0 .45em;
+  color: #ffd262;
+  font: 900 clamp(12px, 1.3vw, 22px)/1 Impact, "Arial Black", sans-serif;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.effect-dvm .map-pin[aria-pressed="true"] {
+  box-shadow: 0 0 21px 6px #ff9de1;
+}
+
+@media (max-width: 700px) {
+  .farewell-layout { overflow-y: auto; }
+  .farewell-layout .content {
+    min-height: 100%;
+    height: auto;
+    display: grid;
+    gap: 15px;
+    padding: 18px 4vw 22px;
+  }
+
+  .vertical-directory {
+    position: relative;
+    inset: auto;
+    width: 78%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 11px;
+    padding-left: 12px;
+  }
+
+  .vertical-directory button {
+    min-height: 27px;
+    padding-left: .85rem;
+  }
+
+  .farewell-layout .wanted { top: 20px; right: 3%; width: 15%; }
+
+  .farewell-sidebar {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 500px;
+    justify-self: center;
+  }
+
+  .farewell-map { max-height: 160px; width: 100%; }
+}
+
+@media (min-width: 701px) and (max-height: 560px) {
+  .vertical-directory {
+    width: min(27vw, 300px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+
+  .farewell-map { min-height: 76px; max-height: 110px; }
+  .farewell-sidebar .chat-messages { max-height: 14dvh; }
+  .farewell-layout .profile-message { line-height: 1.25; }
+}

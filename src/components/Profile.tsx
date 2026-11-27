@@ -49,6 +49,10 @@ export default function Profile({
     <div ref={root} style={{ "--fragment-drift": (prepared?.request.direction ?? 1) * -1 } as CSSProperties}
       className={`profile-container ${prepared ? "character-switching" : ""} ${hasNavigated ? "character-swapped" : ""} ${exiting ? "profile-exiting" : ""} ${direction < 0 ? "profile-reverse" : ""}`}
       inert={exiting}>
+      <div className="invitation-title">
+        <strong>DVM<br />Farewell</strong>
+        <span>Class of {person.batch}</span>
+      </div>
       <div className="profile-photo-container">
         <div className="profile-photo-motion character-current" style={photoMask(person.photo)}>
           <CharacterPhoto person={person} />
@@ -79,6 +83,7 @@ export default function Profile({
           ========================================= */}
 
       <div className="profile-details">
+        <p className="invitation-kicker">Club farewell invitation</p>
         <div>
           Vertical : {verticalNames[vertical]}
         </div>
@@ -90,6 +95,7 @@ export default function Profile({
           DESCRIPTION AREA
           ========================================= */}
 
+      <p className="invitation-script" aria-hidden="true">Farewell to Seniors</p>
       <div className="profile-card">
         {/* Floating shimmer particles */}
 
@@ -180,31 +186,11 @@ export default function Profile({
 
         <div className="profile-message">
           <p className="message-first">
-            You made our time here{" "}
-            <span className="highlight-pink">
-              special!
-            </span>
+            You?re invited to our farewell for the <span className="highlight-pink">club seniors!</span>
           </p>
-
-          <p>
-            This journey had tons of{" "}
-            <span className="highlight-blue">
-              learning
-            </span>
-            , fun and
-          </p>
-
-          <p>
-            <span className="highlight-brown">
-              memories
-            </span>{" "}
-            along the way.
-          </p>
-
-          <p className="message-last">
-            Here's to a{" "}
-            <span>bright future!</span>
-          </p>
+          <p>A celebration of your journey, the <span className="highlight-blue">learning</span>,</p>
+          <p>the late-night builds, the <span className="highlight-brown">memories</span>, and the impact you?ve left.</p>
+          <p className="message-last"><span>Join us as we give you a proper send-off!</span></p>
         </div>
       </div>
     </div>

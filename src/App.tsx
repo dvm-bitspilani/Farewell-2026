@@ -1,11 +1,10 @@
 import { useState, useRef, useEffect, useEffectEvent, useLayoutEffect, type CSSProperties } from "react";
 
-import bg from "./assets/Firefly_Gemini Flash_remove the UI from this iamge 38551 1.png";
+import bg from "./assets/44aeab330a004c1e01e0f69d47c5e17a07c08fb7.png";
 
 import wanted from "./assets/wanted.png";
-import topleft from "./assets/topleft.png";
 
-import Wheel from "./components/Wheel";
+import { FarewellMap, VerticalDirectory } from "./components/FarewellNavigation";
 import Profile from "./components/Profile";
 import type { ProfileView, ScanRequest } from "./components/useCharacterTransition";
 
@@ -53,15 +52,13 @@ function makeDeleteToken() {
 }
 
 function App() {
-  const [target, setTarget] = useState<ProfileView | null>(null);
-  const [profile, setProfile] = useState<ProfileView | null>(null);
+  const [profile, setProfile] = useState<ProfileView>({ vertical: "backend", index: 0 });
   const [direction, setDirection] = useState(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
   const [cheat, setCheat] = useState<Cheat | null>(null);
   const [scan, setScan] = useState<ScanRequest | null>(null);
   const appRef = useRef<HTMLElement>(null);
-  const selectedVertical = target?.vertical ?? null;
-  const exiting = !!profile && profile !== target;
+  const selectedVertical = profile.vertical;
   const effect = cheat;
 
   useLayoutEffect(() => {
@@ -71,14 +68,9 @@ function App() {
       gsap.timeline({ onComplete: () => setIntro(false) })
         .from(".background", { filter: "blur(13px) brightness(.45)", duration: 1.65 }, 0)
         .to(".intro-cover", { opacity: 0, duration: 1.1 }, .15)
-        .from(".top-left", { clipPath: "inset(0 100% 0 0)", duration: .5 }, .65)
+        .from(".vertical-directory", { clipPath: "inset(0 100% 0 0)", duration: .5 }, .65)
         .from(".wanted", { opacity: 0, x: 16, duration: .45 }, 1)
-        .from(".wheel-assembly", {
-          scale: .32, svgOrigin: "250 250", opacity: 0, duration: .54, stagger: .075,
-        }, 1.2)
-        .from(".wheel-center", { scale: .7, svgOrigin: "250 250", opacity: 0, duration: .4 }, 1.96)
-        .fromTo(".intro-ring", { scale: .6, svgOrigin: "250 250", opacity: 0 },
-          { scale: 1.45, svgOrigin: "250 250", keyframes: { opacity: [0, .55, 0] }, duration: .53 }, 2.03)
+        .from(".farewell-sidebar", { y: 24, opacity: 0, duration: .45 }, 1.45)
         .from(".chat-container", { y: 50, opacity: 0, duration: .48 }, 2.32);
     }, appRef);
 
@@ -93,61 +85,38 @@ function App() {
   }, [intro]);
 
   useEffect(() => {
-    if (profile === target) return;
-    const reduced = matchMedia(motionQuery).matches;
-    const wheelSelection = target && target.vertical !== profile?.vertical;
-    const delay = reduced ? 0 : wheelSelection ? 340 : profile ? 220 : 0;
-    const timer = window.setTimeout(() => setProfile(target), delay);
-    return () => window.clearTimeout(timer);
-  }, [profile, target]);
-
-  useEffect(() => {
     if (!cheat) return;
     const timer = window.setTimeout(() => setCheat(null), 2600);
     return () => window.clearTimeout(timer);
   }, [cheat]);
 
   const startScan = (next: ProfileView, step: number) => {
-    if (!profile || profile !== target) return;
     setScan(current => current ?? { ...next, direction: step });
   };
 
   const selectVertical = (vertical: Vertical) => {
-    if (target?.vertical === vertical) return;
-    const next = { vertical, index: 0 };
-    if (profile && profile === target) startScan(next, 1);
-    else {
-      setDirection(1);
-      setTarget(next);
-    }
+    if (profile.vertical === vertical) return;
+    startScan({ vertical, index: 0 }, 1);
   };
 
   const finishScan = (request: ScanRequest) => {
-    if (scan !== request || !target) return;
+    if (scan !== request) return;
     const next = { vertical: request.vertical, index: request.index };
     setDirection(request.direction);
     setProfile(next);
-    setTarget(next);
     setScan(null);
   };
 
   const navigateVertical = (step: number) => {
-    if (!profile) return;
     const next = adjacentVerticalMember(profile.vertical, step);
     if (next) startScan(next, step);
   };
 
   const navigateMember = (step: number) => {
-    if (!profile) return;
     const index = profile.index + step;
     if (index >= 0 && index < members[profile.vertical].length) {
       startScan({ ...profile, index }, step);
     } else navigateVertical(step);
-  };
-
-  const closeProfile = () => {
-    setScan(null);
-    setTarget(null);
   };
 
   const [message, setMessage] = useState("");
@@ -315,12 +284,12 @@ function App() {
 
   const handleNavigationKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key === "Escape") {
-      closeProfile();
+      setScan(null);
       return;
     }
 
     if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey ||
-      event.metaKey || event.shiftKey || !profile ||
+      event.metaKey || event.shiftKey ||
       (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
 
     const field = event.target;
@@ -347,11 +316,8 @@ function App() {
   return (
     <section
       ref={appRef}
-      className={`App ${
-        selectedVertical ? "profile-open" : ""
-      } ${intro ? "intro-playing" : ""} ${effect ? "effect-" + effect.toLowerCase() : ""}`}
-      style={{ "--accent": selectedVertical ? accents[selectedVertical] : "transparent",
-        "--profile-accent": profile ? accents[profile.vertical] : "transparent" } as CSSProperties}
+      className={`App farewell-layout ${effect ? "effect-" + effect.toLowerCase() : ""}`}
+      style={{ "--accent": accents[selectedVertical], "--profile-accent": accents[selectedVertical] } as CSSProperties}
     >
       {/* Background */}
 
@@ -365,14 +331,7 @@ function App() {
       <div className="background-overlay" />
 
       <div className="content" inert={intro}>
-        {/* Top left HUD */}
-
-        <img
-          src={topleft}
-          alt="Department skill bars"
-          className="top-left"
-          draggable={false}
-        />
+        <VerticalDirectory selected={selectedVertical} busy={!!scan} onSelect={selectVertical} />
 
         {/* Wanted HUD */}
 
@@ -383,84 +342,78 @@ function App() {
           draggable={false}
         />
 
-        {/* Interactive wheel */}
+        <Profile {...profile} direction={direction} exiting={false} scan={scan}
+          onScanComplete={finishScan} onNavigate={navigateMember} />
 
-        <Wheel
-          selected={selectedVertical}
-          onSelect={selectVertical}
-          onClose={closeProfile}
-        />
-
-        {/* Profile section */}
-
-        {profile && (
-          <Profile
-            {...profile} direction={direction} exiting={exiting} scan={scan} onScanComplete={finishScan}
-            onNavigate={navigateMember} />
-        )}
-
-        {/* Bottom left chat */}
-
-        <div className="chat-container">
-          <div className="chat-status" role="status">
-            {chatError || (connected ? "Live chat" : "Connecting to chat?")}
-          </div>
-          <div
-            className="chat-messages"
-            ref={chatRef}
-            role="log"
-            aria-label="Live chat messages"
-          >
-            {messages.map(({ id, text }) => (
-              <div
-                className="chat-message"
-                key={id}
-              >
-                <span>{text}</span>
-                {ownedMessages[id] && (
-                  <button type="button" className="chat-delete"
-                    disabled={!!deletingId} onClick={() => void deleteMessage(id)}>
-                    {deletingId === id ? "Deleting?" : "Delete"}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <form
-            className="chat-input-container"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void sendMessage();
-            }}
-          >
-            <input
-              type="text"
-              className="chat-input"
-              placeholder="Message or cheat code"
-              aria-label="Message or cheat code"
-              value={message}
-              onChange={(event) =>
-                setMessage(event.target.value)
-              }
-              autoComplete="off"
-              maxLength={250}
-            />
-
-            <button
-              type="submit"
-              className="chat-send"
-              aria-label="Send message"
+        <aside className="farewell-sidebar" aria-label="Chat and map">
+          <div className="chat-container">
+            <div className="chat-status" role="status">
+              {chatError || (connected ? "Live chat" : "Connecting to chat?")}
+            </div>
+            <div
+              className="chat-messages"
+              ref={chatRef}
+              role="log"
+              aria-label="Live chat messages"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
+              {messages.map(({ id, text }) => (
+                <div
+                  className="chat-message"
+                  key={id}
+                >
+                  <span>{text}</span>
+                  {ownedMessages[id] && (
+                    <button type="button" className="chat-delete"
+                      disabled={!!deletingId} onClick={() => void deleteMessage(id)}>
+                      {deletingId === id ? "Deleting?" : "Delete"}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            <form
+              className="chat-input-container"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void sendMessage();
+              }}
+            >
+              <input
+                type="text"
+                className="chat-input"
+                placeholder="Message or cheat code"
+                aria-label="Message or cheat code"
+                value={message}
+                onChange={(event) =>
+                  setMessage(event.target.value)
+                }
+                autoComplete="off"
+                maxLength={250}
+              />
+
+              <button
+                type="submit"
+                className="chat-send"
+                aria-label="Send message"
               >
-                <path d="M3 3L22 12L3 21L3 14L15 12L3 10Z" />
-              </svg>
-            </button>
-          </form>
-        </div>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M3 3L22 12L3 21L3 14L15 12L3 10Z" />
+                </svg>
+              </button>
+            </form>
+          </div>
+          <div className="mission-hud">
+            <FarewellMap selected={selectedVertical} busy={!!scan} onSelect={selectVertical} />
+            <div className="mission-brief">
+              <h2>Mission: Farewell</h2>
+              <p>Pick a vertical and meet the graduating seniors.</p>
+            </div>
+          </div>
+        </aside>
       </div>
       {intro && <div className="intro-cover" aria-hidden="true" />}
       {effect && <CheatEffects key={effect} effect={effect} />}
