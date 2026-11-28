@@ -560,10 +560,11 @@ body,
 .map-overview .map-viewport {
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #8aaac8 #172534;
+  scrollbar-width: none;
   touch-action: pan-x pan-y;
 }
+
+.map-overview .map-viewport::-webkit-scrollbar { display: none; }
 
 .map-overview .map-viewport:focus-visible {
   outline: 2px solid #e7edff;
@@ -578,7 +579,7 @@ body,
 .map-overview .map-board {
   position: relative;
   inset: auto;
-  width: max(132%, 102dvh);
+  width: max(145%, 112dvh);
   aspect-ratio: 2805 / 3840;
 }
 
@@ -627,16 +628,6 @@ body,
 .map-heading h1 {
   font: 400 clamp(17px, 2.5vw, 38px)/1.08 var(--title-face);
   text-shadow: 0 2px #1e1420;
-}
-
-.map-scroll-hint {
-  margin-top: .3em;
-  color: #f3cbea;
-  font: 400 clamp(11px, 1.15vw, 16px)/1.12 var(--hud-face);
-}
-
-@media (pointer: coarse) {
-  .map-key-hint { display: none; }
 }
 
 .map-north,

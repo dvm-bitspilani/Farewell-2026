@@ -58,10 +58,7 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
     <div ref={mapRef} className="farewell-map" role="group" aria-label="Map of farewell verticals">
       <div className="map-heading" aria-hidden={!!selected}>
         <img src={logo} alt="" />
-        <div>
-          <h1>Dept of Visual Media</h1>
-          <p className="map-scroll-hint">Scroll to explore<span className="map-key-hint"> ? Arrows / WASD</span></p>
-        </div>
+        <h1>Dept of Visual Media</h1>
       </div>
       <span className="map-north" aria-hidden="true">N</span>
       <div className="map-viewport" ref={viewport} tabIndex={selected ? undefined : 0}
