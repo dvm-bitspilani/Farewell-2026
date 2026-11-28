@@ -1,8 +1,8 @@
-import placeholder from "../assets/placeholder.png";
 import animeshDattaJaiswalPhoto from "../assets/portraits/animesh-datta-jaiswal.png";
 import ankitKhatuaPhoto from "../assets/portraits/ankit-khatua.png";
 import ashishSamPhoto from "../assets/portraits/ashish-sam.png";
 import ashutoshChandreshDesaiPhoto from "../assets/portraits/ashutosh-chandresh-desai.png";
+import samyakJainPhoto from "../assets/portraits/samyak-jain.png";
 import satyasheelSinghPhoto from "../assets/portraits/satyasheel-singh.png";
 import shivenSharmaPhoto from "../assets/portraits/shiven-sharma.png";
 import yashPhoto from "../assets/portraits/yash.png";
@@ -49,7 +49,7 @@ export const members: Record<Vertical, Member[]> = {
     {
       name: "Samyak Jain",
       id: "samyak-jain",
-      photo: placeholder,
+      photo: samyakJainPhoto,
       batch: "2023",
       health: 87,
       high: 42,
