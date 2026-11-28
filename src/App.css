@@ -298,65 +298,50 @@ body,
   display: grid;
   place-items: center;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, var(--cheat-wash, #24203260), #08080de6);
+  background:
+    radial-gradient(ellipse at 51% 45%, transparent 22%, #06111dba 100%),
+    linear-gradient(165deg, #102a45a0, var(--cheat-wash, #07426966) 66%, #172545ad);
+  backdrop-filter: grayscale(.74) saturate(.85) brightness(.68) contrast(1.15) blur(1px);
   animation: cheat-pulse 2.6s ease both;
 }
 
-.cheat-banner {
+.cheat-title {
+  position: relative;
   display: grid;
-  gap: .4rem;
-  width: 100%;
-  padding: clamp(.65rem, 3vw, 2rem) 4vw;
-  background: linear-gradient(90deg, transparent, #0a080eeb 26%, #0a080eeb 74%, transparent);
-  border-block: 1px solid color-mix(in srgb, var(--cheat-color, #fff4e0) 24%, transparent);
-  animation: cheat-title-in 350ms ease-out both;
-  color: var(--cheat-color, #fff4e0);
-  font: 900 clamp(28px, 9vw, 132px)/1 Impact, "Arial Black", sans-serif;
-  letter-spacing: .045em;
+  justify-items: center;
+  transform: translateY(-2dvh);
+  animation: cheat-title-in 340ms ease-out both;
+}
+
+.cheat-title img {
+  display: block;
+  width: auto;
+  height: clamp(38px, 14dvh, 148px);
+  max-width: 88vw;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #07101bd9) drop-shadow(1px 0 #41b8d42e);
+}
+
+.cheat-title span {
+  position: absolute;
+  top: calc(100% + .65em);
+  width: min(86vw, 48rem);
+  color: #eef1f4;
+  font: 650 clamp(12px, 1.55vw, 23px)/1.3 system-ui, sans-serif;
   text-align: center;
-  text-shadow: 0 .06em .08em #000;
+  text-shadow: 0 2px 5px #060a11;
 }
 
-.cheat-banner span {
-  color: #fff6e5;
-  font: 700 clamp(12px, 2vw, 24px)/1.25 system-ui, sans-serif;
-  letter-spacing: .02em;
-}
-
-.farewell-layout .cheat-banner { font-family: var(--hud-face); font-weight: 400; }
-
-.cheat-farewell .cheat-banner span { color: #ffd984; }
-
-.cheat-hesoyam {
-  --cheat-color: #a9f7a2;
-  --cheat-wash: #28633675;
-}
-
-.cheat-deadline {
-  --cheat-color: #ff4c59;
-  --cheat-wash: #39232b6e;
-}
-
-.cheat-production {
-  --cheat-color: #a5d6ff;
-  --cheat-wash: #12365cb0;
-}
-
-.cheat-farewell {
-  --cheat-color: #ffd376;
-  --cheat-wash: #76452778;
-}
-
-.cheat-vicecity {
-  --cheat-color: #ffbc92;
-  --cheat-wash: #ad4b858f;
-}
-
-.cheat-dvm { --cheat-color: #ffabdf; --cheat-wash: #63365e78; }
-.cheat-sleep { --cheat-color: #ffc2ca; }
+.cheat-hesoyam { --cheat-wash: #115b5269; }
+.cheat-deadline { --cheat-wash: #44212f71; }
+.cheat-farewell { --cheat-wash: #925c2968; }
+.cheat-farewell .cheat-title span { color: #ffdc93; }
+.cheat-vicecity { --cheat-wash: #a243696f; }
+.cheat-dvm { --cheat-wash: #602a6a72; }
+.cheat-sleep { --cheat-wash: #35397172; }
 
 @keyframes cheat-title-in {
-  from { opacity: 0; transform: scale(.96); filter: blur(5px); }
+  from { opacity: 0; transform: translateY(-2dvh) scale(1.025); filter: blur(3px); }
 }
 
 @keyframes sunset-breathe {
@@ -387,7 +372,7 @@ body,
 
 @media (prefers-reduced-motion: reduce) {
   .App { transition: none; }
-  .background-overlay, .environment > div, .cheat-effect, .cheat-effect .cheat-banner,
+  .background-overlay, .environment > div, .cheat-effect, .cheat-title,
   .effect-deadline .background { animation: none; }
   .sunset-light { opacity: .25; }
 }
