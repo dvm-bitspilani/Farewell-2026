@@ -422,27 +422,20 @@
   overflow-wrap: anywhere;
 }
 
-.profile-name-accessible { opacity: 0; }
-
-.name-outgoing-glyphs {
-  position: absolute;
-  inset: 0;
-}
-
 .character-switching .profile-photo,
 .character-swapped .profile-photo,
 .character-switching .profile-name,
-.character-swapped .profile-name {
+.character-swapped .profile-name,
+.profile-name-incoming {
   animation: none;
 }
 
 .character-incoming,
 .profile-name-incoming { opacity: 0; }
 
-.character-smoke,
-.character-brackets,
-.character-scan-beam,
-.character-reveal-beam {
+.character-switching .profile-photo-motion { mix-blend-mode: plus-lighter; }
+
+.character-brackets {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -451,8 +444,6 @@
 }
 
 .character-brackets,
-.character-scan-beam,
-.character-reveal-beam,
 .character-status { opacity: 0; }
 
 .character-brackets i {
@@ -479,103 +470,12 @@
   pointer-events: none;
 }
 
-.character-scan-beam,
-.character-reveal-beam {
-  --scan-y: 0%;
-  mask: var(--photo-mask) center bottom / contain no-repeat;
-  background:
-    repeating-linear-gradient(transparent 0 3px, #bce7f822 3px 4px),
-    linear-gradient(to bottom, transparent calc(var(--scan-y) - 13%),
-      #8ee4f66b calc(var(--scan-y) - 2px), #e9fbff var(--scan-y),
-      transparent calc(var(--scan-y) + 2px));
-  mix-blend-mode: screen;
-}
-
-.character-reveal-beam {
-  background: linear-gradient(to bottom, transparent calc(var(--scan-y) - 16%),
-    #fff0f1a0 var(--scan-y), transparent calc(var(--scan-y) + 12%));
-}
-
-.profile-name-glint {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 44%, #ffd3ee60 50%, transparent 56%) 100% 0 / 230% 100%;
-  mask-image: radial-gradient(ellipse, black 25%, transparent 73%);
-  mix-blend-mode: screen;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.character-switching .profile-message p,
-.profile-name-incoming {
-  mask-image: linear-gradient(90deg, black 45%, transparent 55%);
-  mask-size: 230% 100%;
-  mask-repeat: no-repeat;
-  mask-position: 0 0;
-}
-
 .profile-message .highlight-pink { --word-highlight: #d4257ea6; }
 .profile-message .highlight-blue { --word-highlight: #18a5b1a6; }
 .profile-message .highlight-brown { --word-highlight: #a46b31a6; }
 
 .profile-message :is(.highlight-pink, .highlight-blue, .highlight-brown) {
   background: linear-gradient(var(--word-highlight), var(--word-highlight)) left / 100% 100% no-repeat;
-}
-
-.name-fragments {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.name-fragments i {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  background: #ffe4f5;
-  box-shadow: 0 0 5px #f7abdd;
-  animation: name-fragment 340ms ease-out both;
-}
-
-@keyframes name-fragment {
-  from { opacity: 0; }
-  26% { opacity: .8; }
-  to { opacity: 0; transform: translateX(calc(var(--fragment-drift) * 22px)) translateY(-7px); }
-}
-
-.character-switching .profile-message p {
-  position: relative;
-}
-
-.character-switching .profile-message p::after {
-  content: "";
-  position: absolute;
-  inset: auto 10% 0;
-  height: 6px;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 20% 46%, #efdfef 0 1px, transparent 2px),
-    radial-gradient(circle at 36% 65%, #f6c0db 0 1px, transparent 2px),
-    radial-gradient(circle at 68% 26%, #efdfef 0 1px, transparent 2px),
-    radial-gradient(circle at 78% 68%, #f6c0db 0 1px, transparent 2px);
-  animation: message-dust 1.16s calc(.28s + var(--line-delay)) both;
-}
-
-.profile-message p:nth-child(1) { --line-delay: 0s; }
-.profile-message p:nth-child(2) { --line-delay: .05s; }
-.profile-message p:nth-child(3) { --line-delay: .1s; }
-.profile-message p:nth-child(4) { --line-delay: .15s; }
-
-@keyframes message-dust {
-  0%, 25%, 49%, 79%, 100% { opacity: 0; }
-  9% { opacity: .65; }
-  25%, 49% { transform: translate(calc(var(--fragment-drift) * 12px), -5px); }
-  60% { opacity: .55; }
-  79%, 100% { transform: translate(0, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .name-fragments, .character-switching .profile-message p::after { display: none; }
 }
 
 /* Invitation layout */
@@ -589,8 +489,8 @@
 
 .farewell-layout .profile-photo-container {
   top: 0;
-  left: 25%;
-  width: 43%;
+  left: 30%;
+  width: 40%;
   height: 51%;
 }
 

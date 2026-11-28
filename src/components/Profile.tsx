@@ -31,9 +31,6 @@ function getNameplate(name: string) {
   return nameplates["../assets/nameplates/" + name.toLowerCase().replace(/\s+/g, "-") + ".png"];
 }
 
-const photoMask = (photo: string) =>
-  ({ "--photo-mask": "url(" + JSON.stringify(photo) + ")" } as CSSProperties);
-
 function CharacterPhoto({ person }: { person: Member }) {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   if (failedPhoto === person.photo) {
@@ -51,15 +48,13 @@ export default function Profile({
 
   const nextPerson = scan && members[scan.vertical][scan.index];
   const nextNameplate = nextPerson ? getNameplate(nextPerson.name) : undefined;
-  const { root, prepared, hasNavigated } =
-    useCharacterTransition({ vertical, index }, scan, nextNameplate, onScanComplete);
-  const incoming = prepared && nextPerson;
+  const { root, prepared, hasNavigated } = useCharacterTransition(scan, onScanComplete);
 
   if (!person) return null;
   const nameplate = getNameplate(person.name);
 
   return (
-    <div ref={root} style={{ "--fragment-drift": (prepared?.request.direction ?? 1) * -1 } as CSSProperties}
+    <div ref={root}
       className={`profile-container ${prepared ? "character-switching" : ""} ${hasNavigated ? "character-swapped" : ""} ${exiting ? "profile-exiting" : ""} ${direction < 0 ? "profile-reverse" : ""}`}
       inert={exiting}>
       <div className="invitation-title">
@@ -69,25 +64,21 @@ export default function Profile({
         </div>
       </div>
       <div className="profile-photo-container">
-        <div className="profile-photo-motion character-current" style={photoMask(person.photo)}>
+        <div key={person.id} className="profile-photo-motion character-current">
           <CharacterPhoto person={person} />
         </div>
-        {incoming && (
+        {nextPerson && (
+          <div key={nextPerson.id} className="profile-photo-motion character-incoming" aria-hidden="true">
+            <CharacterPhoto person={nextPerson} />
+          </div>
+        )}
+        {prepared && (
           <>
-            <div className="profile-photo-motion character-incoming" aria-hidden="true">
-              <CharacterPhoto person={incoming} />
-            </div>
-            <canvas className="character-smoke" aria-hidden="true" />
-            <div className="character-scan-beam" style={photoMask(person.photo)} aria-hidden="true" />
-            <div className="character-reveal-beam" style={photoMask(incoming.photo)} aria-hidden="true" />
             <div className="character-brackets" aria-hidden="true">
               <i /><i /><i /><i />
             </div>
             <span className="character-status character-scanning" aria-hidden="true">
               SCANNING {verticalNames[vertical].toUpperCase()}
-            </span>
-            <span className="character-status character-identified" aria-hidden="true">
-              {verticalNames[prepared.request.vertical].toUpperCase()} IDENTIFIED
             </span>
           </>
         )}
@@ -155,35 +146,17 @@ export default function Profile({
           {/* Person's name */}
 
           <div className="profile-name-slot" aria-live="polite">
-            <h1 className="profile-name profile-name-current">
+            <h1 key={person.id} className="profile-name profile-name-current">
               {nameplate ? (
                 <img className="profile-nameplate" src={nameplate} alt={person.name} draggable={false} />
-              ) : (
-                <>
-                  <span className={prepared ? "profile-name-accessible" : undefined}>{person.name}</span>
-                  {prepared && <span className="name-outgoing-glyphs" aria-hidden="true">{person.name}</span>}
-                </>
-              )}
+              ) : person.name}
             </h1>
-            {incoming && (
-              <>
-                <span className="profile-name profile-name-incoming" aria-hidden="true">
-                  {nextNameplate ? (
-                    <img className="profile-nameplate" src={nextNameplate} alt="" draggable={false} />
-                  ) : (
-                    <span className="name-incoming-glyphs">{incoming.name}</span>
-                  )}
-                </span>
-                <span className="profile-name-glint" aria-hidden="true" />
-                <span className="name-fragments" aria-hidden="true">
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <i key={i} style={{
-                      left: `${9 + i * 5.2}%`, top: `${24 + (i * 19) % 55}%`,
-                      animationDelay: `${260 + i % 5 * 19}ms`,
-                    }} />
-                  ))}
-                </span>
-              </>
+            {nextPerson && (
+              <h1 key={nextPerson.id} className="profile-name profile-name-incoming" aria-hidden="true">
+                {nextNameplate ? (
+                  <img className="profile-nameplate" src={nextNameplate} alt={nextPerson.name} draggable={false} />
+                ) : nextPerson.name}
+              </h1>
             )}
           </div>
 
