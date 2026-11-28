@@ -7,8 +7,8 @@ import oasisLogo from "./assets/festivals/oasis.png";
 import apogeeLogo from "./assets/festivals/apogee.svg";
 
 import { FarewellMap, MemberVitals } from "./components/FarewellNavigation";
-import Wheel from "./components/Wheel";
 import Profile from "./components/Profile";
+import ItemWheel from "./components/ItemWheel";
 import type { ProfileView, ScanRequest } from "./components/useCharacterTransition";
 
 import { gsap } from "gsap";
@@ -16,6 +16,7 @@ import { Flip } from "gsap/Flip";
 import CheatEffects from "./components/CheatEffects";
 import { cheats, type Cheat } from "./data/cheats";
 import { adjacentVerticalMember, members, type Vertical } from "./data/members";
+import type { PortraitMode } from "./data/portraitModes";
 
 const accents: Record<Vertical, string> = {
   "video-2D": "#bd86ff", "video-3D": "#ffaf69", frontend: "#78d7f8",
@@ -68,6 +69,7 @@ const festivalLinks = [
 
 function App() {
   const [profile, setProfile] = useState<ProfileView | null>(null);
+  const [portraitMode, setPortraitMode] = useState<PortraitMode>("base");
   const [direction, setDirection] = useState(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
   const [cheat, setCheat] = useState<Cheat | null>(null);
@@ -166,6 +168,7 @@ function App() {
     saveMapPosition();
     setScan(null);
     setProfile(null);
+    setPortraitMode("base");
   };
 
   const startScan = (next: ProfileView, step: number) => {
@@ -190,6 +193,7 @@ function App() {
     if (scan !== request) return;
     const next = { vertical: request.vertical, index: request.index };
     setDirection(request.direction);
+    setPortraitMode("base");
     setProfile(next);
     setScan(null);
   };
@@ -426,15 +430,12 @@ function App() {
         )}
 
         {profile && (
-          <Profile {...profile} direction={direction} exiting={false} scan={scan}
+          <Profile {...profile} portraitMode={portraitMode} direction={direction} exiting={false} scan={scan}
             onScanComplete={finishScan} onNavigate={navigateMember} />
         )}
 
-        {selectedVertical && (
-          <Wheel selected={selectedVertical} onSelect={selectVertical} onClose={openOverview} />
-        )}
-
-        <aside className="farewell-sidebar" aria-label="Live chat" hidden={!docked}>
+        <aside className="farewell-sidebar" aria-label="Portrait controls and live chat" hidden={!docked}>
+          <ItemWheel selected={scan ? "base" : portraitMode} onSelect={setPortraitMode} disabled={!!scan} />
           <div className="chat-container">
             <div className="chat-status" role="status">
               {chatError || (connected ? "Live chat" : "Connecting to chat?")}

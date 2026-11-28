@@ -1,0 +1,78 @@
+﻿.item-wheel {
+  position: relative;
+  justify-self: center;
+  width: min(100%, clamp(108px, 22dvh, 193px));
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+}
+
+.item-wheel-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.item-wheel-slice { outline: none; }
+
+.item-wheel-section {
+  stroke: #17212c;
+  stroke-width: 3;
+  pointer-events: all;
+}
+
+.item-wheel-slice[aria-disabled="false"] .item-wheel-section { cursor: pointer; }
+
+.item-wheel-highlight,
+.item-wheel-edge {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.item-wheel-edge {
+  fill: none;
+  stroke: #ff377b;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 5px #ff377b88);
+}
+
+.item-wheel-slice[aria-pressed="true"] :is(.item-wheel-highlight, .item-wheel-edge),
+.item-wheel-slice:focus-visible :is(.item-wheel-highlight, .item-wheel-edge),
+.item-wheel-slice[aria-disabled="false"]:hover :is(.item-wheel-highlight, .item-wheel-edge) {
+  opacity: 1;
+}
+
+.item-wheel-slice:focus-visible .item-wheel-edge { stroke: white; }
+
+.item-wheel-center {
+  fill: #34363e;
+  stroke: #191923;
+  stroke-width: 3;
+}
+
+.item-wheel-streak {
+  fill: none;
+  stroke: #ff8bb4;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: .18 1.82;
+  filter: drop-shadow(0 0 5px #ff4c9a);
+  animation: item-wheel-streak 550ms ease-out both;
+}
+
+@keyframes item-wheel-streak {
+  from { stroke-dashoffset: .18; }
+  to { stroke-dashoffset: -1; opacity: 0; }
+}
+
+@media (max-width: 760px), (max-height: 500px) {
+  .item-wheel {
+    width: clamp(116px, 38vw, 168px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-wheel-highlight, .item-wheel-edge { transition: none; }
+}

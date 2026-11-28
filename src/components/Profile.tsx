@@ -8,6 +8,7 @@ import {
   type Member,
   type Vertical,
 } from "../data/members";
+import { getPortraitVariant, type PortraitMode } from "../data/portraitModes";
 
 import { useCharacterTransition, type ScanRequest } from "./useCharacterTransition";
 
@@ -16,6 +17,7 @@ import "./Profile.css";
 type ProfileProps = {
   vertical: Vertical;
   index: number;
+  portraitMode: PortraitMode;
   direction: number;
   exiting: boolean;
   scan: ScanRequest | null;
@@ -31,17 +33,19 @@ function getNameplate(name: string) {
   return nameplates["../assets/nameplates/" + name.toLowerCase().replace(/\s+/g, "-") + ".png"];
 }
 
-function CharacterPhoto({ person }: { person: Member }) {
+function CharacterPhoto({ person, mode }: { person: Member; mode: PortraitMode }) {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
-  if (failedPhoto === person.photo) {
+  const variant = getPortraitVariant(person.id, mode);
+  const photo = variant && variant !== failedPhoto ? variant : person.photo;
+  if (failedPhoto === photo) {
     return <span className="profile-photo-missing">Photo unavailable</span>;
   }
-  return <img src={person.photo} alt={person.name} className="profile-photo"
-    draggable={false} onError={() => setFailedPhoto(person.photo)} />;
+  return <img src={photo} alt={person.name} className="profile-photo"
+    draggable={false} onError={() => setFailedPhoto(photo)} />;
 }
 
 export default function Profile({
-  vertical, index, direction, exiting, scan, onScanComplete, onNavigate,
+  vertical, index, portraitMode, direction, exiting, scan, onScanComplete, onNavigate,
 }: ProfileProps) {
   const people = members[vertical];
   const person = people[index];
@@ -65,11 +69,11 @@ export default function Profile({
       </div>
       <div className="profile-photo-container">
         <div key={person.id} className="profile-photo-motion character-current">
-          <CharacterPhoto person={person} />
+          <CharacterPhoto key={portraitMode} person={person} mode={portraitMode} />
         </div>
         {nextPerson && (
           <div key={nextPerson.id} className="profile-photo-motion character-incoming" aria-hidden="true">
-            <CharacterPhoto person={nextPerson} />
+            <CharacterPhoto person={nextPerson} mode="base" />
           </div>
         )}
         {prepared && (
