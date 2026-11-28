@@ -596,28 +596,45 @@
 
 .invitation-title {
   position: absolute;
-  top: 10%;
+  top: 8%;
   left: 2%;
-  width: 47%;
-  color: #fff6e6;
-  font: 400 clamp(27px, 4.75vw, 88px)/.84 var(--title-face);
-  text-transform: uppercase;
-  letter-spacing: -.047em;
+  width: min(42%, 42dvh);
   transform: skewY(-6deg);
-  -webkit-text-stroke: clamp(3px, .48vw, 8px) #161015;
-  paint-order: stroke fill;
-  text-shadow: 4px 5px #161015;
   pointer-events: none;
 }
 
-.invitation-emblem {
+.invitation-wordmark {
   display: block;
-  width: clamp(36px, 7vw, 108px);
-  height: clamp(30px, 6dvh, 82px);
+  width: 100%;
+  height: auto;
+}
+
+.invitation-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 6.7vw, 105px);
+  aspect-ratio: 1.06;
+  margin: clamp(-14px, -.85vw, -5px) 0 0 41%;
+  transform: skewY(6deg) rotate(-5deg);
+  filter: drop-shadow(2px 4px #160e19);
+}
+
+.invitation-emblem::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #d3fbb0, #37662f 39%, #122817 80%);
+  border: 2px solid #f9eddc;
+  border-radius: 12% 12% 30% 30%;
+}
+
+.invitation-emblem img {
+  position: relative;
+  width: 69%;
+  height: 69%;
   object-fit: contain;
-  object-position: left center;
-  margin: .14em 0 0 .42em;
-  filter: drop-shadow(2px 3px #151018) drop-shadow(0 0 5px #efb4d18a);
+  filter: drop-shadow(2px 2px #160e19);
 }
 
 .farewell-layout .profile-details {
@@ -632,22 +649,6 @@
   color: #ffd48e;
   font-size: 1.14em;
   line-height: 1.05;
-}
-
-.invitation-script {
-  position: absolute;
-  z-index: 1;
-  top: 45%;
-  left: 5%;
-  right: 8%;
-  color: #ff8ab7;
-  font: 400 clamp(25px, 5vw, 83px)/1 var(--script-face);
-  text-align: center;
-  text-shadow: 3px 4px #291020;
-  -webkit-text-stroke: clamp(3px, .43vw, 7px) #291020;
-  paint-order: stroke fill;
-  transform: rotate(-6deg);
-  pointer-events: none;
 }
 
 .farewell-layout .profile-card {
@@ -683,6 +684,5 @@
   .farewell-layout .profile-card { top: 60%; left: 0; right: 0; }
   .farewell-layout .profile-name { font-size: clamp(18px, 4.5vw, 28px); }
   .farewell-layout .profile-message { font-size: clamp(11px, 2.7vw, 15px); }
-  .invitation-title { font-size: clamp(27px, 7.5vw, 56px); }
-  .invitation-script { font-size: clamp(23px, 6vw, 42px); }
+  .invitation-title { width: 42%; }
 }

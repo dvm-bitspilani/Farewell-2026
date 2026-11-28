@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import dvmLogo from "../assets/dvmlogo.png";
+import dvmTitle from "../assets/dvm-title.png";
 
 import {
   members,
@@ -51,8 +52,10 @@ export default function Profile({
       className={`profile-container ${prepared ? "character-switching" : ""} ${hasNavigated ? "character-swapped" : ""} ${exiting ? "profile-exiting" : ""} ${direction < 0 ? "profile-reverse" : ""}`}
       inert={exiting}>
       <div className="invitation-title">
-        <strong>Dept of<br />Visual<br />Media</strong>
-        <img className="invitation-emblem" src={dvmLogo} alt="DVM logo" />
+        <img className="invitation-wordmark" src={dvmTitle} alt="Dept of Visual Media" />
+        <div className="invitation-emblem">
+          <img src={dvmLogo} alt="" />
+        </div>
       </div>
       <div className="profile-photo-container">
         <div className="profile-photo-motion character-current" style={photoMask(person.photo)}>
@@ -96,7 +99,6 @@ export default function Profile({
           DESCRIPTION AREA
           ========================================= */}
 
-      <p className="invitation-script" aria-hidden="true">Farewell to Seniors</p>
       <div className="profile-card">
         {/* Floating shimmer particles */}
 
