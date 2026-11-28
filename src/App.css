@@ -382,7 +382,7 @@ body,
 .effect-deadline .background { animation: wasted-color 2.6s ease both; }
 
 @keyframes wasted-color {
-  45%, 75% { filter: blur(2px) brightness(.85) grayscale(1); }
+  45%, 75% { filter: blur(var(--scene-blur, 2px)) brightness(.85) grayscale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -427,6 +427,7 @@ body,
 .chat-delete:disabled { opacity: .6; cursor: wait; }
 
 .farewell-layout {
+  --scene-blur: clamp(3px, .32vw, 6px);
   --dock-width: min(28vw, 405px);
   --dock-height: clamp(92px, 9vw, 145px);
   --title-face: "Bowlby One SC", "Arial Black", sans-serif;
@@ -434,13 +435,15 @@ body,
 }
 
 .farewell-layout .background {
+  inset: -13px;
   background-position: 52% center;
-  filter: brightness(.88) saturate(1.02);
+  filter: blur(var(--scene-blur)) brightness(.88) saturate(1.06);
 }
 
 .farewell-layout .background-overlay {
-  background: linear-gradient(180deg, #29133136, transparent 42%, #1b122d52),
-    linear-gradient(90deg, #1510215e, transparent 50%, #3d172616);
+  background: radial-gradient(ellipse at 55% 47%, #ffcf8036, transparent 58%),
+    linear-gradient(180deg, #29133136, transparent 42%, #1b122d65),
+    linear-gradient(90deg, #15102170, transparent 50%, #3d172626);
 }
 
 .farewell-layout .environment {
@@ -526,7 +529,7 @@ body,
 }
 
 .map-overview .map-stage {
-  inset: 4.5% 4% 5%;
+  inset: 2% 1.6%;
 }
 
 .map-docked .map-stage {
@@ -551,7 +554,6 @@ body,
 }
 
 .map-overview .farewell-map {
-  container-type: size;
   border-color: #241d2e;
   background: radial-gradient(ellipse at center, #30556a, #111923 76%);
 }
@@ -559,13 +561,6 @@ body,
 .map-board {
   position: absolute;
   inset: 0;
-}
-
-.map-overview .map-board {
-  inset: 50% auto auto 50%;
-  width: min(100%, 73.046875cqh);
-  aspect-ratio: 2805 / 3840;
-  transform: translate(-50%, -50%);
 }
 
 .map-credit {
@@ -592,7 +587,7 @@ body,
   pointer-events: none;
 }
 
-.map-overview .map-art { object-fit: contain; }
+.map-overview .map-art { object-fit: fill; }
 
 .map-heading {
   position: absolute;
@@ -626,26 +621,44 @@ body,
 }
 
 .map-north,
-.map-expand {
+.map-expand span {
   position: absolute;
   top: 6px;
-  right: 6px;
   z-index: 2;
+  padding: .35em .44em;
   color: #fff;
   background: #16131fe3;
   border-radius: 3px;
   font: 400 13px/1 var(--hud-face);
 }
 
-.map-north { padding: .35em; pointer-events: none; }
+.map-north {
+  right: 6px;
+  pointer-events: none;
+}
 
 .map-expand {
-  right: auto;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.map-expand span {
   left: 6px;
-  padding: .3em .44em;
   border: 1px solid #fff7;
-  cursor: pointer;
   text-transform: uppercase;
+}
+
+.map-expand:hover span,
+.map-expand:focus-visible span { background: #403044; }
+
+.map-expand:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
 }
 
 .map-pin {
@@ -771,7 +784,7 @@ body,
   }
 
   .map-overview .content { display: block; height: 100%; }
-  .map-overview .map-stage { inset: 12px 4vw; }
+  .map-overview .map-stage { inset: 8px 2vw; }
   .map-docked .map-stage {
     position: relative;
     inset: auto;

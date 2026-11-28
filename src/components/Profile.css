@@ -620,21 +620,12 @@
   filter: drop-shadow(2px 4px #160e19);
 }
 
-.invitation-emblem::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(145deg, #d3fbb0, #37662f 39%, #122817 80%);
-  border: 2px solid #f9eddc;
-  border-radius: 12% 12% 30% 30%;
-}
-
 .invitation-emblem img {
   position: relative;
-  width: 69%;
-  height: 69%;
+  width: 89%;
+  height: 89%;
   object-fit: contain;
-  filter: drop-shadow(2px 2px #160e19);
+  filter: drop-shadow(0 0 3px #17101c);
 }
 
 .farewell-layout .profile-details {

@@ -46,11 +46,7 @@ type MapProps = NavigationProps & {
 export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapProps) {
   return (
     <div ref={mapRef} className="farewell-map" role="group" aria-label="Map of farewell verticals">
-      {selected ? (
-        <button type="button" className="map-expand" onClick={onExpand} aria-label="Open full map">
-          Map
-        </button>
-      ) : (
+      {!selected && (
         <div className="map-heading">
           <img src={logo} alt="" />
           <div>
@@ -62,6 +58,11 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
       <span className="map-north" aria-hidden="true">N</span>
       <div className="map-board">
         <img className="map-art" src={cityMap} alt="" draggable={false} />
+        {selected && (
+          <button type="button" className="map-expand" onClick={onExpand} aria-label="Open full map">
+            <span>Map</span>
+          </button>
+        )}
         {locations.map(({ id, label, color, icon, position }) => (
           <button key={id} type="button" className="map-pin" style={{ ...position, backgroundColor: color }}
             aria-label={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
