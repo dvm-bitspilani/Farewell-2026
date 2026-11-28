@@ -572,7 +572,14 @@ body,
   pointer-events: none;
 }
 
-.map-overview .map-art { object-fit: fill; }
+.map-overview .map-art {
+  /* Crop the poster margins and use the Vice City region as a landscape view. */
+  left: -3.8%;
+  width: 107.6%;
+  object-fit: cover;
+  object-position: center 55%;
+  filter: none;
+}
 
 .map-heading {
   position: absolute;
