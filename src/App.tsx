@@ -462,7 +462,10 @@ function App() {
           {docked && (
             <aside className="mission-brief">
               <h2>Mission: Farewell</h2>
-              <p>Pick a vertical and meet the graduating seniors.</p>
+              <ul>
+                <li>Don?t break the server</li>
+                <li>Pull all nighter</li>
+              </ul>
             </aside>
           )}
         </section>

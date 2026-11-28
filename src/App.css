@@ -727,6 +727,15 @@ body,
   text-transform: uppercase;
 }
 
+.mission-brief ul {
+  display: grid;
+  gap: .35em;
+  padding-left: 1.15em;
+  list-style-type: square;
+}
+
+.mission-brief li::marker { color: #ffd262; }
+
 .effect-dvm .map-pin[aria-pressed="true"] {
   box-shadow: 0 0 21px 6px #ff9de1;
 }
