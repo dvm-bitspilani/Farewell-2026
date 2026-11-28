@@ -19,7 +19,7 @@ import { adjacentVerticalMember, members, type Vertical } from "./data/members";
 import type { PortraitMode } from "./data/portraitModes";
 
 const accents: Record<Vertical, string> = {
-  "video-2D": "#bd86ff", "video-3D": "#ffaf69", frontend: "#78d7f8",
+  "video-2D": "#bd86ff", "game-dev": "#ffaf69", frontend: "#78d7f8",
   design: "#ff83b7", appdev: "#a8eda8", backend: "#ffd581",
 };
 gsap.registerPlugin(Flip);
@@ -178,8 +178,8 @@ function App() {
 
   const selectVertical = (vertical: Vertical) => {
     if (mapAnimation.current?.isActive()) return;
-    const next = members[vertical].length ? { vertical, index: 0 } : adjacentVerticalMember(vertical, 1);
-    if (!next) return;
+    if (!members[vertical].length) return;
+    const next = { vertical, index: 0 };
     if (!profile) {
       saveMapPosition();
       setDirection(1);
