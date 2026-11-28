@@ -4,7 +4,6 @@ export const cheats = {
   RPM: ["BUSTED"],
   PIZZ: ["WASTED"],
   BACK: ["GHAPLA 🤑"],
-  BACKEND: ["GHAPLA 🤑"],
   FAREWELL: ["MISSION PASSED", "Respect +100"],
   SUTT: ["SUTT LITE"],
   DVM: ["DVM BEST HAI BC"],
