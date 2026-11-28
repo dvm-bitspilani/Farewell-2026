@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from "react";
+import { useState, type CSSProperties, type Ref } from "react";
 import cityMap from "../assets/leonida-map.jpg";
 import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
@@ -7,7 +7,7 @@ import design from "../assets/figma.png";
 import frontend from "../assets/react.png";
 import backend from "../assets/python.png";
 import logo from "../assets/dvmlogo.png";
-import { verticalNames, type Vertical } from "../data/members";
+import { verticalNames, type Member, type Vertical } from "../data/members";
 
 const locations = [
   { id: "design", label: "Design", icon: design, color: "#ffa0c9", position: { left: "31%", top: "35%" } },
@@ -24,17 +24,17 @@ type NavigationProps = {
   onSelect: (vertical: Vertical) => void;
 };
 
-export function VerticalDirectory({ selected, busy, onSelect }: NavigationProps) {
+export function MemberVitals({ member }: { member: Member }) {
   return (
-    <nav className="vertical-directory" aria-label="Farewell verticals">
-      {locations.map(({ id, label, icon, color }) => (
-        <button key={id} type="button" aria-pressed={selected === id} aria-disabled={busy}
-          style={{ backgroundColor: color }} onClick={() => onSelect(id)}>
-          <span className="directory-icon"><img src={icon} alt="" /></span>
-          {label}
-        </button>
+    <aside className="member-vitals" aria-label={member.name + " stats"}>
+      {(["health", "high"] as const).map(stat => (
+        <div className={`vital vital--${stat}`} key={stat}>
+          <span>{stat === "health" ? "Health" : "High"}</span>
+          <meter min={0} max={100} value={member[stat]} aria-label={stat === "health" ? "Health" : "High"} />
+          <strong>{member[stat]}</strong>
+        </div>
       ))}
-    </nav>
+    </aside>
   );
 }
 
@@ -80,29 +80,30 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
   );
 }
 
-const wheelItems = ["🚬", "🍺", "💻", null, "🍋", "🎧"] as const;
-const wheelItemNames = ["Cigarette", "Beer", "Laptop", "Hookah", "Lemon", "Headphones"] as const;
+const wheelItems = ["cigarette", "bottle", "laptop", "hookah", "lemon", "headphones"] as const;
 
-export function ItemWheel({ selected, busy, onSelect, onExpand }: Omit<MapProps, "mapRef">) {
-  const activeIndex = locations.findIndex(location => location.id === selected);
+function shuffleWheel() {
+  const items = [...wheelItems];
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return { items, active: Math.floor(Math.random() * items.length) };
+}
+
+export function ItemWheel() {
+  const [{ items, active }] = useState(shuffleWheel);
 
   return (
-    <nav className="item-wheel" aria-label="Item wheel vertical shortcuts"
-      style={{ "--active-slice": `${activeIndex * 60 - 30}deg` } as CSSProperties}>
-      {locations.map(({ id }, index) => (
-        <button key={id} type="button" className="item-wheel-slice"
-          aria-label={wheelItemNames[index] + " ? " + verticalNames[id]}
-          title={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
-          style={{ "--item-angle": `${index * 60}deg` } as CSSProperties}
-          onClick={() => { if (!busy) onSelect(id); }}>
-          {wheelItems[index]
-            ? <span aria-hidden="true">{wheelItems[index]}</span>
-            : <span className="hookah-icon" aria-hidden="true" />}
-        </button>
+    <div className="item-wheel" aria-hidden="true"
+      style={{ "--active-slice": `${active * 60 - 30}deg` } as CSSProperties}>
+      {items.map((item, index) => (
+        <span key={item} className="item-wheel-slice" data-active={active === index}
+          style={{ "--item-angle": `${index * 60}deg` } as CSSProperties}>
+          <span className={`wheel-icon wheel-icon--${item}`} />
+        </span>
       ))}
-      <button type="button" className="item-wheel-center" aria-label="Open full map" onClick={onExpand}>
-        <img src={logo} alt="" />
-      </button>
-    </nav>
+      <span className="item-wheel-center"><img src={logo} alt="" /></span>
+    </div>
   );
 }

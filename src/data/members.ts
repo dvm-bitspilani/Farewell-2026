@@ -13,6 +13,8 @@ export type Member = {
   name: string;
   photo: string;
   batch: string;
+  health: number;
+  high: number;
 };
 
 export const verticalNames: Record<Vertical, string> = {
@@ -31,12 +33,16 @@ export const members: Record<Vertical, Member[]> = {
       id: "video1",
       photo: placeholder,
       batch: "2023",
+      health: 91,
+      high: 27,
     },
     {
       name: "Video Member 2",
       id: "video2",
       photo: placeholder,
       batch: "2023",
+      health: 72,
+      high: 81,
     },
   ],
 
@@ -46,12 +52,16 @@ export const members: Record<Vertical, Member[]> = {
       id: "video3d1",
       photo: placeholder,
       batch: "2023",
+      health: 88,
+      high: 44,
     },
     {
       name: "Video3D Member 2",
       id: "video3d2",
       photo: placeholder,
       batch: "2023",
+      health: 63,
+      high: 72,
     },
   ],
 
@@ -61,12 +71,16 @@ export const members: Record<Vertical, Member[]> = {
       id: "frontend1",
       photo: placeholder,
       batch: "2023",
+      health: 96,
+      high: 14,
     },
     {
       name: "Frontend Member 2",
       id: "frontend2",
       photo: placeholder,
       batch: "2023",
+      health: 81,
+      high: 39,
     },
   ],
 
@@ -76,12 +90,16 @@ export const members: Record<Vertical, Member[]> = {
       id: "design1",
       photo: placeholder,
       batch: "2023",
+      health: 76,
+      high: 66,
     },
     {
       name: "Design Member 2",
       id: "design2",
       photo: placeholder,
       batch: "2023",
+      health: 92,
+      high: 52,
     },
   ],
 
@@ -91,12 +109,16 @@ export const members: Record<Vertical, Member[]> = {
       id: "appdev1",
       photo: placeholder,
       batch: "2023",
+      health: 85,
+      high: 35,
     },
     {
       name: "App Dev Member 2",
       id: "appdev2",
       photo: placeholder,
       batch: "2023",
+      health: 69,
+      high: 91,
     },
   ],
 
@@ -106,12 +128,16 @@ export const members: Record<Vertical, Member[]> = {
       id: "backend1",
       photo: placeholder,
       batch: "2023",
+      health: 94,
+      high: 23,
     },
     {
       name: "Backend Member 2",
       id: "backend2",
       photo: placeholder,
       batch: "2023",
+      health: 78,
+      high: 57,
     },
   ],
 };

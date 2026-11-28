@@ -6,7 +6,7 @@ import wanted from "./assets/wanted.png";
 import oasisLogo from "./assets/festivals/oasis.png";
 import apogeeLogo from "./assets/festivals/apogee.svg";
 
-import { FarewellMap, ItemWheel, VerticalDirectory } from "./components/FarewellNavigation";
+import { FarewellMap, ItemWheel, MemberVitals } from "./components/FarewellNavigation";
 import Profile from "./components/Profile";
 import type { ProfileView, ScanRequest } from "./components/useCharacterTransition";
 
@@ -375,7 +375,7 @@ function App() {
       <div className="background-overlay" />
 
       <div className="content" inert={intro}>
-        {docked && <VerticalDirectory selected={selectedVertical} busy={!!scan} onSelect={selectVertical} />}
+        {profile && <MemberVitals member={members[profile.vertical][profile.index]} />}
 
         {/* Wanted HUD */}
 
@@ -393,8 +393,7 @@ function App() {
         )}
 
         <aside className="farewell-sidebar" aria-label="Item wheel and live chat" hidden={!docked}>
-          {docked && <ItemWheel selected={selectedVertical} busy={!!scan}
-            onSelect={selectVertical} onExpand={openOverview} />}
+          {selectedVertical && <ItemWheel key={selectedVertical} />}
           <div className="chat-container">
             <div className="chat-status" role="status">
               {chatError || (connected ? "Live chat" : "Connecting to chat?")}
