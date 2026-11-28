@@ -886,33 +886,20 @@ body,
   --festival-accent: #ffa1cf;
   display: inline-flex;
   align-items: center;
-  gap: .48em;
-  min-height: 44px;
-  padding: .38em .65em .38em .52em;
+  justify-content: center;
+  width: clamp(44px, 3.8vw, 60px);
+  aspect-ratio: 1;
+  padding: 8px;
   border: 1px solid color-mix(in srgb, var(--festival-accent) 65%, #30202f);
   border-left: 3px solid var(--festival-accent);
   border-radius: 4px 9px 4px 4px;
   background: linear-gradient(110deg, #19141fea 0 74%, #332735f2 74%);
-  color: #fff1e5;
-  font: 400 clamp(13px, 1.2vw, 19px)/1 var(--hud-face);
-  letter-spacing: .07em;
-  text-decoration: none;
-  text-transform: uppercase;
   box-shadow: 0 3px 0 #100b15, 0 4px 12px #100b1580;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .festival-link--apogee { --festival-accent: #6ee8ef; }
-.festival-link img { width: 1.5em; height: 1.5em; object-fit: contain; }
-
-.festival-link-arrow {
-  width: .42em;
-  height: .42em;
-  margin-left: .12em;
-  transform: rotate(45deg);
-  border-top: 1px solid var(--festival-accent);
-  border-right: 1px solid var(--festival-accent);
-}
+.festival-link img { width: 100%; height: 100%; object-fit: contain; }
 
 .festival-link:hover,
 .festival-link:focus-visible {

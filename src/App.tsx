@@ -471,10 +471,8 @@ function App() {
         <nav className="festival-links" aria-label="BITS Pilani festivals">
           {festivalLinks.map(({ name, url, logo, theme }) => (
             <a key={name} className={`festival-link festival-link--${theme}`}
-              href={url} target="_blank" rel="noopener noreferrer">
+              href={url} target="_blank" rel="noopener noreferrer" aria-label={name}>
               <img src={logo} alt="" />
-              <span>{name}</span>
-              <span className="festival-link-arrow" aria-hidden="true" />
             </a>
           ))}
         </nav>
