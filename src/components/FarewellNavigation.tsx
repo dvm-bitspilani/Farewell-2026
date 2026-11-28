@@ -46,17 +46,14 @@ type MapProps = NavigationProps & {
 export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapProps) {
   return (
     <div ref={mapRef} className="farewell-map" role="group" aria-label="Map of farewell verticals">
-      {!selected && (
-        <div className="map-heading">
-          <img src={logo} alt="" />
-          <div>
-            <h1>Dept of Visual Media</h1>
-          </div>
-        </div>
-      )}
+      <div className="map-heading" aria-hidden={!!selected}>
+        <img src={logo} alt="" />
+        <h1>Dept of Visual Media</h1>
+      </div>
       <span className="map-north" aria-hidden="true">N</span>
       <div className="map-board">
-        <img className="map-art" src={cityMap} alt="" draggable={false} />
+        <img className="map-art map-art--overview" src={cityMap} alt="" draggable={false} />
+        <img className="map-art map-art--dock" src={cityMap} alt="" draggable={false} />
         {selected && (
           <button type="button" className="map-expand" onClick={onExpand} aria-label="Open full map">
             <span>Map</span>
@@ -67,14 +64,12 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
             aria-label={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
             onClick={() => onSelect(id)}>
             <img src={selected === id ? logo : icon} alt="" />
-            {!selected && <span>{label}</span>}
+            <span aria-hidden="true">{label}</span>
           </button>
         ))}
       </div>
-      {!selected && (
-        <a className="map-credit" href="https://www.rockstargames.com/VI/media/artwork-wallpapers"
-          target="_blank" rel="noreferrer">Map by Rockstar Games</a>
-      )}
+      <a className="map-credit" href="https://www.rockstargames.com/VI/media/artwork-wallpapers"
+        target="_blank" rel="noreferrer" inert={!!selected}>Map by Rockstar Games</a>
       <div className="map-meter" aria-hidden="true" />
     </div>
   );

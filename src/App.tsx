@@ -105,10 +105,37 @@ function App() {
   useLayoutEffect(() => {
     const position = mapPosition.current;
     mapPosition.current = null;
-    if (!position) return;
-    mapAnimation.current = Flip.from(position, {
-      duration: .85, ease: "power3.inOut", scale: true,
+    const map = mapRef.current;
+    if (!position || !map) return;
+
+    const duration = .94;
+    const fromArt = map.querySelector(docked ? ".map-art--overview" : ".map-art--dock");
+    const toArt = map.querySelector(docked ? ".map-art--dock" : ".map-art--overview");
+    const overviewUi = map.querySelectorAll(".map-heading, .map-credit, .map-pin span");
+    const transition = Flip.from(position, {
+      duration, ease: "power2.inOut",
     });
+    mapAnimation.current = transition;
+
+    if (fromArt && toArt) {
+      // Keep an opaque map underneath the dissolving layer for the entire handoff.
+      transition
+        .set(fromArt, { autoAlpha: 1 }, 0)
+        .fromTo(toArt, { autoAlpha: 0 }, { autoAlpha: 1, duration: .46 }, .22)
+        .to(fromArt, { autoAlpha: 0, duration: .28 }, .44)
+        .set([fromArt, toArt], { clearProps: "opacity,visibility" }, duration);
+    }
+
+    transition
+      .fromTo(overviewUi, { autoAlpha: docked ? 1 : 0 },
+        { autoAlpha: docked ? 0 : 1, duration: .24 }, docked ? .03 : .64)
+      .set(overviewUi, { clearProps: "opacity,visibility" }, duration);
+
+    if (docked && appRef.current) {
+      const dockUi = appRef.current.querySelectorAll(".map-expand, .map-meter, .mission-brief, .farewell-sidebar");
+      transition.fromTo(dockUi, { autoAlpha: 0 }, { autoAlpha: 1, duration: .28 }, .6)
+        .set(dockUi, { clearProps: "opacity,visibility" }, duration);
+    }
   }, [docked]);
 
   useLayoutEffect(() => () => {
@@ -122,17 +149,19 @@ function App() {
   };
 
   const openOverview = () => {
-    if (!profile) return;
+    if (!profile || mapAnimation.current?.isActive()) return;
     saveMapPosition();
     setScan(null);
     setProfile(null);
   };
 
   const startScan = (next: ProfileView, step: number) => {
+    if (mapAnimation.current?.isActive()) return;
     setScan(current => current ?? { ...next, direction: step });
   };
 
   const selectVertical = (vertical: Vertical) => {
+    if (mapAnimation.current?.isActive()) return;
     if (!profile) {
       saveMapPosition();
       setDirection(1);
