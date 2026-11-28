@@ -1,21 +1,22 @@
-﻿import { createHash, timingSafeEqual } from "node:crypto";
-import { cheats } from "../src/data/cheats.ts";
+﻿import { cheats } from "../src/data/cheats.ts";
 
 export type ChatMessage = { id: string; text: string; ownerHash?: string };
 
 const tokenPattern = /^[a-f0-9]{64}$/;
 const messageIdPattern = /^[a-f0-9-]{36}$/;
+const encoder = new TextEncoder();
 
-function hash(token: string) {
-  return createHash("sha256").update(token).digest("hex");
+async function hash(token: string) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(token));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function readChatMutation(value: unknown, deleting: boolean) {
+export async function readChatMutation(value: unknown, deleting: boolean): Promise<ChatMessage | null> {
   if (typeof value === "string" && !deleting) value = { text: value };
   if (!value || typeof value !== "object") return null;
   const { text, id, token } = value as Record<string, unknown>;
   if (token !== undefined && (typeof token !== "string" || !tokenPattern.test(token))) return null;
-  const ownerHash = typeof token === "string" ? hash(token) : undefined;
+  const ownerHash = typeof token === "string" ? await hash(token) : undefined;
 
   if (deleting) {
     if (!ownerHash || typeof id !== "string" || !messageIdPattern.test(id)) return null;
@@ -28,8 +29,10 @@ export function readChatMutation(value: unknown, deleting: boolean) {
 }
 
 export function canDelete(message: ChatMessage, ownerHash: string | undefined) {
-  return !!message.ownerHash && !!ownerHash &&
-    timingSafeEqual(Buffer.from(message.ownerHash, "hex"), Buffer.from(ownerHash, "hex"));
+  if (!message.ownerHash || !ownerHash) return false;
+  const a = encoder.encode(message.ownerHash);
+  const b = encoder.encode(ownerHash);
+  return a.byteLength === b.byteLength && crypto.subtle.timingSafeEqual(a, b);
 }
 
 export function publicMessage({ id, text }: ChatMessage) {
