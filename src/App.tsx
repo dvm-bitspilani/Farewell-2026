@@ -3,6 +3,8 @@ import { useState, useRef, useEffect, useEffectEvent, useLayoutEffect, type CSSP
 import bg from "./assets/farewell-sunset.jpg";
 
 import wanted from "./assets/wanted.png";
+import oasisLogo from "./assets/festivals/oasis.png";
+import apogeeLogo from "./assets/festivals/apogee.svg";
 
 import { FarewellMap, ItemWheel, VerticalDirectory } from "./components/FarewellNavigation";
 import Profile from "./components/Profile";
@@ -53,6 +55,11 @@ function makeDeleteToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)),
     byte => byte.toString(16).padStart(2, "0")).join("");
 }
+
+const festivalLinks = [
+  { name: "Oasis", url: "https://bits-oasis.org", logo: oasisLogo, theme: "oasis" },
+  { name: "APOGEE", url: "https://bits-apogee.org", logo: apogeeLogo, theme: "apogee" },
+] as const;
 
 function App() {
   const [profile, setProfile] = useState<ProfileView | null>(null);
@@ -460,6 +467,17 @@ function App() {
             </aside>
           )}
         </section>
+
+        <nav className="festival-links" aria-label="BITS Pilani festivals">
+          {festivalLinks.map(({ name, url, logo, theme }) => (
+            <a key={name} className={`festival-link festival-link--${theme}`}
+              href={url} target="_blank" rel="noopener noreferrer">
+              <img src={logo} alt="" />
+              <span>{name}</span>
+              <span className="festival-link-arrow" aria-hidden="true" />
+            </a>
+          ))}
+        </nav>
       </div>
       {intro && <div className="intro-cover" aria-hidden="true" />}
       {effect && <CheatEffects key={effect} effect={effect} />}

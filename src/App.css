@@ -872,3 +872,73 @@ body,
 @media (max-width: 700px) {
   .item-wheel { margin-left: 0; width: clamp(100px, 34vw, 150px); }
 }
+
+.festival-links {
+  position: absolute;
+  z-index: 12;
+  right: 2.35%;
+  bottom: 3.5%;
+  display: flex;
+  gap: clamp(6px, .65vw, 12px);
+}
+
+.festival-link {
+  --festival-accent: #ffa1cf;
+  display: inline-flex;
+  align-items: center;
+  gap: .48em;
+  min-height: 44px;
+  padding: .38em .65em .38em .52em;
+  border: 1px solid color-mix(in srgb, var(--festival-accent) 65%, #30202f);
+  border-left: 3px solid var(--festival-accent);
+  border-radius: 4px 9px 4px 4px;
+  background: linear-gradient(110deg, #19141fea 0 74%, #332735f2 74%);
+  color: #fff1e5;
+  font: 400 clamp(13px, 1.2vw, 19px)/1 var(--hud-face);
+  letter-spacing: .07em;
+  text-decoration: none;
+  text-transform: uppercase;
+  box-shadow: 0 3px 0 #100b15, 0 4px 12px #100b1580;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.festival-link--apogee { --festival-accent: #6ee8ef; }
+.festival-link img { width: 1.5em; height: 1.5em; object-fit: contain; }
+
+.festival-link-arrow {
+  width: .42em;
+  height: .42em;
+  margin-left: .12em;
+  transform: rotate(45deg);
+  border-top: 1px solid var(--festival-accent);
+  border-right: 1px solid var(--festival-accent);
+}
+
+.festival-link:hover,
+.festival-link:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 #100b15, 0 2px 13px color-mix(in srgb, var(--festival-accent) 55%, transparent);
+}
+
+.festival-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.map-overview .map-credit { right: auto; left: 8px; }
+
+@media (max-width: 700px) {
+  .map-docked .festival-links {
+    position: relative;
+    inset: auto;
+    justify-self: end;
+  }
+
+  .map-overview .festival-links { right: 4vw; bottom: 17px; }
+}
+
+@media (max-width: 360px) {
+  .map-overview .map-credit { bottom: 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festival-link { transition: none; }
+  .festival-link:hover, .festival-link:focus-visible { transform: none; }
+}
