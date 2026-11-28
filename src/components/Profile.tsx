@@ -92,7 +92,6 @@ export default function Profile({
           ========================================= */}
 
       <div className="profile-details">
-        <p className="invitation-kicker">Club farewell invitation</p>
         <div>
           Vertical : {verticalNames[vertical]}
         </div>

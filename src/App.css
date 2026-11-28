@@ -512,9 +512,15 @@ body,
   min-width: 0;
 }
 
-.map-overview .map-stage {
-  inset: 2% 1.6%;
+.farewell-layout.map-overview .content {
+  display: grid;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: clamp(8px, 2dvh, 20px) clamp(8px, 2vw, 32px);
 }
+
+.map-overview .map-stage { position: relative; }
 
 .map-docked .map-stage {
   left: 2.35%;
@@ -764,8 +770,6 @@ body,
     justify-self: center;
   }
 
-  .map-overview .content { display: block; height: 100%; }
-  .map-overview .map-stage { inset: 8px 2vw; }
   .map-docked .map-stage {
     position: relative;
     inset: auto;
@@ -954,7 +958,11 @@ body,
 
 .festival-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-.map-overview .map-credit { right: auto; left: 8px; }
+.map-overview .festival-links {
+  position: relative;
+  inset: auto;
+  justify-self: end;
+}
 
 @media (max-width: 700px) {
   .map-docked .festival-links {
@@ -963,11 +971,6 @@ body,
     justify-self: end;
   }
 
-  .map-overview .festival-links { right: 4vw; bottom: 17px; }
-}
-
-@media (max-width: 360px) {
-  .map-overview .map-credit { bottom: 60px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
