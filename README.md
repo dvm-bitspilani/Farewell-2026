@@ -33,18 +33,18 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 ## Live chat
 
-Run `npm run dev` for local development. Open the same address in two browser tabs to try the shared chat.
+Chat runs on a Cloudflare Worker with a Durable Object (`worker/`). Every visitor connects to one chat room over a WebSocket. The room keeps the latest 50 messages in Durable Object storage, so they survive restarts and deploys.
 
-For a shared deployment, run `npm run build` and then `npm start` on a Node.js host using Node 24 or later. The server serves both the built site and the chat API on the same address. It listens on `PORT` (default `4173`). A static-only deployment can display the site, but live chat needs the Node server. Deploy a single server instance to keep all visitors in the same room.
+Run `npm run dev` for local development. The Worker and Durable Object run locally too, so you can open two tabs and chat between them. `npm run preview` builds the site and serves the production build locally.
 
-Chat is anonymous and keeps the latest 50 messages in memory until the server restarts. Cheat codes only affect the browser that enters them.
+Chat is anonymous. Messages can be deleted from the browser that sent them; the browser keeps each deletion key locally, so clearing site data removes access to those controls. Cheat codes only affect the browser that enters them.
 
 ### Test on a phone
 
-Connect your computer and phone to the same Wi-Fi and run `npm run dev:lan`. Open the Wi-Fi IPv4 address printed by Vite on port 5174 on **both** devices. The LAN server and the regular localhost server run separate rooms. If the LAN address is unreachable, try a network that allows devices to communicate, such as a personal hotspot. If the page opens on a public URL but says it is connecting, check that the same URL serves the Node chat backend and allows the `/api/chat/events` stream.
+Connect your computer and phone to the same Wi-Fi and run `npm run dev:lan`. Open the Wi-Fi IPv4 address printed by Vite on port 5174 on **both** devices. If the LAN address is unreachable, try a network that allows devices to communicate, such as a personal hotspot.
 
-### Netlify deployment
+### Deploy
 
-Deploy the repository through Netlify's Git integration so Netlify runs the build in `netlify.toml` and bundles the chat function. Uploading just `dist` omits the function. The public site uses a same-origin function and Netlify Blobs for the latest 50 messages, with an update check every three seconds while the page is visible. Production and preview deploy contexts have separate chat histories. The LAN and Node environments continue to stream chat events.
+`npm run deploy` builds and deploys to Cloudflare with Wrangler (`npx wrangler login` first). The Worker is named `farewell-2026` and is served at `farewell.bits-dvm.org` (set in `wrangler.jsonc`).
 
-Messages sent after deletion support is deployed can be deleted from the browser that sent them. The browser keeps each deletion key locally, so clearing site data removes access to those controls.
+For automatic deploys, connect the repository in the Cloudflare dashboard under **Workers & Pages → farewell-2026 → Settings → Builds**. Use `npm run build` as the build command and `npx wrangler deploy` as the deploy command. Pushes to `main` deploy to production, and other branches get preview URLs.

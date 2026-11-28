@@ -42,8 +42,6 @@ function shouldPlayIntro() {
 
 import "./App.css";
 
-const useNetlifyChat = import.meta.env.VITE_NETLIFY_CHAT === "true";
-
 type ChatMessage = { id: string; text: string };
 const chatOwnershipKey = "farewell-chat-message-keys";
 
@@ -217,7 +215,6 @@ function App() {
   const [chatError, setChatError] = useState("");
   const [ownedMessages, setOwnedMessages] = useState(() => readChatKeys() ?? {});
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const deletionRevision = useRef(0);
 
   useEffect(() => {
     const update = (event: StorageEvent) => {
@@ -238,68 +235,53 @@ function App() {
   const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (useNetlifyChat) {
-      const controller = new AbortController();
-      let timer: number | undefined;
-      let etag: string | null = null;
-      let polling = false;
-      const poll = async () => {
-        if (polling || document.hidden || controller.signal.aborted) return;
-        window.clearTimeout(timer);
-        polling = true;
-        const revision = deletionRevision.current;
-        try {
-          const response = await fetch("/api/chat", {
-            headers: etag ? { "If-None-Match": etag } : undefined,
-            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(7000)]),
-            cache: "no-store",
-          });
-          if (response.status !== 304) {
-            if (!response.ok) throw new Error("Chat unavailable");
-            const history = await response.json() as ChatMessage[];
-            if (controller.signal.aborted || revision !== deletionRevision.current) return;
-            etag = response.headers.get("ETag");
-            setMessages(history);
-          }
-          if (!controller.signal.aborted) setConnected(true);
-        } catch {
-          if (!controller.signal.aborted) setConnected(false);
-        } finally {
-          polling = false;
-          if (!controller.signal.aborted && !document.hidden) {
-            timer = window.setTimeout(() => void poll(), 3000);
-          }
-        }
-      };
-      const onVisibility = () => {
-        if (document.hidden) window.clearTimeout(timer);
-        else void poll();
-      };
+    let socket: WebSocket | undefined;
+    let retry: number | undefined;
+    let ping: number | undefined;
+    let attempts = 0;
+    let stopped = false;
 
-      document.addEventListener("visibilitychange", onVisibility);
-      void poll();
-      return () => {
-        controller.abort();
-        window.clearTimeout(timer);
-        document.removeEventListener("visibilitychange", onVisibility);
+    const connect = () => {
+      const url = new URL("/api/chat/ws", location.href);
+      url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(url);
+      socket = ws;
+      ws.onopen = () => {
+        attempts = 0;
+        setConnected(true);
+        ping = window.setInterval(() => ws.send("ping"), 30_000);
       };
-    }
+      ws.onmessage = (event: MessageEvent<string>) => {
+        if (event.data === "pong") return;
+        const { type, data } = JSON.parse(event.data) as { type: string; data: unknown };
+        if (type === "history") setMessages(data as ChatMessage[]);
+        else if (type === "chat") setMessages(current => [...current.slice(-49), data as ChatMessage]);
+        else if (type === "delete") setMessages(current => current.filter(item => item.id !== data));
+      };
+      ws.onclose = () => {
+        window.clearInterval(ping);
+        setConnected(false);
+        if (!stopped) retry = window.setTimeout(connect, Math.min(10_000, 500 * 2 ** attempts++));
+      };
+    };
 
-    const stream = new EventSource("/api/chat/events");
-    stream.onopen = () => setConnected(true);
-    stream.onerror = () => setConnected(false);
-    stream.addEventListener("history", (event: MessageEvent<string>) => {
-      setMessages(JSON.parse(event.data) as ChatMessage[]);
-    });
-    stream.addEventListener("chat", (event: MessageEvent<string>) => {
-      const entry = JSON.parse(event.data) as ChatMessage;
-      setMessages(current => [...current.slice(-49), entry]);
-    });
-    stream.addEventListener("delete", (event: MessageEvent<string>) => {
-      const id = JSON.parse(event.data) as string;
-      setMessages(current => current.filter(item => item.id !== id));
-    });
-    return () => stream.close();
+    const onVisibility = () => {
+      if (!document.hidden && socket?.readyState === WebSocket.CLOSED) {
+        window.clearTimeout(retry);
+        attempts = 0;
+        connect();
+      }
+    };
+
+    connect();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stopped = true;
+      window.clearTimeout(retry);
+      window.clearInterval(ping);
+      document.removeEventListener("visibilitychange", onVisibility);
+      socket?.close();
+    };
   }, []);
 
   const sendMessage = async () => {
@@ -356,7 +338,6 @@ function App() {
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok && response.status !== 404) throw new Error("Delete failed");
-      deletionRevision.current++;
       setMessages(current => current.filter(item => item.id !== id));
       rememberChatKey(id);
     } catch {
