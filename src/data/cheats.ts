@@ -3,7 +3,6 @@ export const cheats = {
   DEADLINE: ["WASTED"],
   RPM: ["BUSTED"],
   PIZZ: ["WASTED"],
-  PIZZERIA: ["WASTED"],
   BACK: ["GHAPLA 🤑"],
   BACKEND: ["GHAPLA 🤑"],
   FAREWELL: ["MISSION PASSED", "Respect +100"],
