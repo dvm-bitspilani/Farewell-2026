@@ -342,6 +342,22 @@ body,
   text-shadow: 0 3px 4px #07101b, 0 0 18px #a24369;
 }
 .cheat-dvm { --cheat-wash: #602a6a72; }
+.cheat-pizz, .cheat-pizzeria { --cheat-wash: #44212f71; }
+.cheat-back, .cheat-backend { --cheat-wash: #1d6b3a70; }
+.cheat-back .cheat-title-text, .cheat-backend .cheat-title-text { color: #9dff9d; text-shadow: 0 3px 4px #07101b, 0 0 18px #2f9e4f; }
+
+.cash-rain { position: absolute; inset: 0; overflow: hidden; }
+.cash-rain span {
+  position: absolute;
+  top: -10%;
+  left: var(--x);
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  animation: cash-fall var(--duration) linear var(--delay) both;
+}
+
+@keyframes cash-fall {
+  to { transform: translateY(125dvh) rotate(var(--spin)); }
+}
 .cheat-sleep { --cheat-wash: #35397172; }
 
 .farewell-fish {
@@ -403,7 +419,7 @@ body,
   16%, 82% { opacity: 1; }
 }
 
-.effect-deadline .background { animation: wasted-color 2.6s ease both; }
+.effect-deadline .background, .effect-pizz .background, .effect-pizzeria .background { animation: wasted-color 2.6s ease both; }
 
 @keyframes wasted-color {
   45%, 75% { filter: blur(var(--scene-blur, 2px)) brightness(.85) grayscale(1); }
@@ -412,7 +428,8 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .App { transition: none; }
   .background-overlay, .environment > div, .cheat-effect, .cheat-title,
-  .effect-deadline .background { animation: none; }
+  .effect-deadline .background, .effect-pizz .background, .effect-pizzeria .background { animation: none; }
+  .cash-rain { display: none; }
   .sunset-light { opacity: .25; }
 }
 
