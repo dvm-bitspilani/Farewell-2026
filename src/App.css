@@ -77,20 +77,12 @@ body,
   z-index: 2;
 }
 .wanted {
-  position: absolute;
-
-  top: 7.5%;
-  right: 4%;
-
-  width: 22%;
+  display: block;
+  width: clamp(118px, 23vw, 394px);
   height: auto;
-
   object-fit: contain;
-
   user-select: none;
   pointer-events: none;
-
-  z-index: 10;
 }
 /* =========================================
    BOTTOM LEFT CHAT
@@ -443,7 +435,15 @@ body,
   opacity: .65;
 }
 
-.profile-hud { display: contents; }
+.profile-hud {
+  position: absolute;
+  z-index: 10;
+  inset: 5% 4% auto 2.35%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
 
 .map-docked .wheel-container.wheel-open {
   top: 50%;
@@ -452,12 +452,9 @@ body,
 }
 
 .member-vitals {
-  position: absolute;
-  z-index: 10;
-  top: 5%;
-  left: 2.35%;
   display: grid;
   width: min(23vw, 292px);
+  min-width: 0;
   gap: 7px;
 }
 
@@ -468,7 +465,8 @@ body,
   align-items: center;
   gap: .45em;
   color: #fdf3e8;
-  font: 400 clamp(11px, 1.05vw, 17px)/1 var(--hud-face);
+  font: 400 clamp(11px, 1.05vw, 17px)/1.18 var(--hud-face);
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   letter-spacing: .07em;
   text-shadow: 0 2px #151018;
@@ -487,8 +485,13 @@ body,
 }
 
 .vital meter::-webkit-meter-bar { height: 100%; border: 0; border-radius: 0; background: transparent; }
-.vital meter::-webkit-meter-optimum-value { background: var(--stat-color); }
-.vital meter::-moz-meter-bar { background: var(--stat-color); }
+.vital meter::-webkit-meter-optimum-value {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--stat-color) 78%, white), var(--stat-color));
+}
+
+.vital meter::-moz-meter-bar {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--stat-color) 78%, white), var(--stat-color));
+}
 
 .farewell-sidebar {
   position: absolute;
@@ -802,22 +805,27 @@ body,
   }
 
   .profile-hud {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(54px, 26%);
-    align-items: start;
-    gap: clamp(10px, 3.6vw, 18px);
-  }
-
-  .profile-hud .member-vitals {
     position: relative;
     inset: auto;
-    width: 100%;
-    max-width: 260px;
-    padding-top: 2px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(88px, 31vw, 153px);
+    align-items: center;
+    gap: clamp(10px, 3vw, 16px);
+    padding: 8px 10px;
+    border: 1px solid #f6e4f03d;
+    border-radius: 6px;
+    background: linear-gradient(100deg, #15101cde, #26192dc7);
+    box-shadow: 0 3px 12px #140b1873;
   }
 
-  .profile-hud .wanted { position: relative; inset: auto; width: 100%; }
-  .farewell-layout .vital { font-size: 12px; }
+  .profile-hud .member-vitals { width: 100%; gap: 5px; }
+  .profile-hud .wanted { width: 100%; }
+
+  .profile-hud .vital {
+    grid-template-columns: 3.45em minmax(0, 1fr) 3ch;
+    gap: .35em;
+    font-size: clamp(11px, 3vw, 14px);
+  }
 
   .farewell-sidebar {
     position: relative;
