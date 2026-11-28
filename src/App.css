@@ -815,13 +815,7 @@ body,
 
   .map-overview .map-stage { inset: 8px 2vw; }
 
-  .map-docked .wheel-container.wheel-open {
-    position: relative;
-    inset: auto;
-    width: clamp(96px, 28vw, 142px);
-    justify-self: center;
-    transform: translateX(-30%);
-  }
+  .map-docked .wheel-container.wheel-open { display: none; }
 
   .map-docked .map-stage {
     position: relative;

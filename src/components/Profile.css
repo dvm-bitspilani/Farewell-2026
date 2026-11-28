@@ -713,17 +713,20 @@
 
   .farewell-layout .profile-photo-container {
     top: 0;
-    left: 23%;
-    width: 49%;
+    left: 37%;
+    width: 60%;
     height: var(--profile-hero-height);
   }
 
   .farewell-layout .profile-details {
-    left: auto;
-    right: 0;
-    top: calc(var(--profile-hero-height) * .65);
-    bottom: auto;
-    width: 30%;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .3em .85em;
+    margin: 3px 0 6px;
     font-size: clamp(12px, 3.05vw, 17px);
   }
 
@@ -739,6 +742,9 @@
   .farewell-layout .profile-name { font-size: clamp(17px, 4.4vw, 28px); }
   .farewell-layout .profile-nameplate { height: clamp(26px, 8vw, 42px); }
   .farewell-layout .profile-message { font-size: clamp(12px, 3.35vw, 17px); line-height: 1.28; }
-  .invitation-title { top: .75rem; width: 38%; }
-  .invitation-emblem { width: clamp(36px, 11vw, 60px); }
+  .invitation-title { top: .9rem; left: 1%; width: 32%; }
+  .invitation-emblem {
+    width: clamp(35px, 10vw, 54px);
+    margin: 2px auto 0;
+  }
 }
