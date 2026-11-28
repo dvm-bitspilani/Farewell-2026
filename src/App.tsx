@@ -73,6 +73,7 @@ function App() {
   const [direction, setDirection] = useState(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
   const [cheat, setCheat] = useState<Cheat | null>(null);
+  const [fishRun, setFishRun] = useState(0);
   const [boostedMembers, setBoostedMembers] = useState<ReadonlySet<string>>(() => new Set());
   const [scan, setScan] = useState<ScanRequest | null>(null);
   const appRef = useRef<HTMLElement>(null);
@@ -295,6 +296,12 @@ function App() {
     if (!text) return;
 
     const command = text.toUpperCase();
+    if (command === "SHAYON" || command === "DIP") {
+      setFishRun(run => run + 1);
+      setMessage("");
+      return;
+    }
+
     if (Object.hasOwn(cheats, command)) {
       if (command === "HESOYAM" && activeMember) {
         const memberId = activeMember.id;
@@ -444,7 +451,6 @@ function App() {
           <ItemWheel selected={scan ? "base" : portraitMode} onSelect={setPortraitMode} disabled={!!scan} />
           <section className="cheat-code-box" aria-labelledby="cheat-code-heading">
             <h2 id="cheat-code-heading">Cheat codes</h2>
-            <p>Enter a code in chat to activate it.</p>
             <ul>
               {Object.keys(cheats).map(code => <li key={code}><code>{code}</code></li>)}
             </ul>
@@ -536,6 +542,11 @@ function App() {
       </div>
       {intro && <div className="intro-cover" aria-hidden="true" />}
       {effect && <CheatEffects key={effect} effect={effect} />}
+      {fishRun > 0 && (
+        <div key={fishRun} className="farewell-fish" aria-hidden="true">
+          <span>🐟</span>
+        </div>
+      )}
     </section>
   );
 }

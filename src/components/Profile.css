@@ -339,7 +339,6 @@
 
 .profile-photo {
   grid-area: 1 / 1;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--profile-accent) 65%, transparent));
   animation: character-freeze 620ms ease-out both;
 }
 
@@ -368,22 +367,11 @@
   0% {
     opacity: .55;
     transform: translateY(8px) scale(1.025);
-    filter: saturate(.58) brightness(.8) drop-shadow(0 0 1px var(--profile-accent));
   }
 
   28% {
     opacity: 1;
     transform: none;
-    filter: saturate(.65) drop-shadow(0 0 3px var(--profile-accent));
-  }
-
-  52% {
-    filter: saturate(.8) drop-shadow(0 0 2px var(--profile-accent))
-      drop-shadow(0 0 8px var(--profile-accent));
-  }
-
-  100% {
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--profile-accent) 65%, transparent));
   }
 }
 
@@ -433,8 +421,6 @@
 .character-incoming,
 .profile-name-incoming { opacity: 0; }
 
-.character-switching .profile-photo-motion { mix-blend-mode: plus-lighter; }
-
 .character-brackets {
   position: absolute;
   inset: 0;
@@ -451,7 +437,6 @@
   width: clamp(8px, 9%, 18px);
   aspect-ratio: 1;
   border: 1px solid #bceaf2;
-  filter: drop-shadow(0 0 3px #75d5f1);
 }
 
 .character-brackets i:nth-child(1) { top: 3%; left: 3%; border-width: 1px 0 0 1px; }

@@ -1,5 +1,8 @@
 import type { Ref } from "react";
 import cityMap from "../assets/leonida-map.jpg";
+import frontendPortrait from "../assets/map-portraits/frontend.webp";
+import designPortrait from "../assets/map-portraits/design.webp";
+import appDevPortrait from "../assets/map-portraits/appdev.webp";
 import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
 import blender from "../assets/blender.png";
@@ -17,6 +20,12 @@ const locations = [
   { id: "frontend", label: "Frontend", icon: frontend, color: "#ffba73", position: { left: "34%", top: "56%" } },
   { id: "appdev", label: "App Dev", icon: appdev, color: "#6edbf4", position: { left: "40%", top: "82%" } },
 ] as const;
+
+const mapPortraits = [
+  { image: frontendPortrait, position: { left: "41%", top: "53%" } },
+  { image: designPortrait, position: { left: "24%", top: "32%" } },
+  { image: appDevPortrait, position: { left: "47%", top: "78%" } },
+];
 
 type NavigationProps = {
   selected: Vertical | null;
@@ -56,6 +65,9 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
         <div className="map-board">
           <img className="map-art map-art--overview" src={cityMap} alt="" draggable={false} />
           <img className="map-art map-art--dock" src={cityMap} alt="" draggable={false} />
+          {mapPortraits.map(({ image, position }) => (
+            <img key={image} className="map-portrait" src={image} style={position} alt="" draggable={false} />
+          ))}
           {selected && (
             <button type="button" className="map-expand" onClick={onExpand} aria-label="Open full map">
               <span>Map</span>

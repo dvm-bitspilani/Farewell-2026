@@ -344,6 +344,41 @@ body,
 .cheat-dvm { --cheat-wash: #602a6a72; }
 .cheat-sleep { --cheat-wash: #35397172; }
 
+.farewell-fish {
+  position: fixed;
+  z-index: 21;
+  top: 48%;
+  left: 0;
+  pointer-events: none;
+  font-size: clamp(3rem, 10vw, 7rem);
+  line-height: 1;
+  animation: fish-swim 2.8s linear both;
+}
+
+.farewell-fish span {
+  display: block;
+  transform: scaleX(-1);
+}
+
+@keyframes fish-swim {
+  from { transform: translate(-100%, 0); }
+  25%, 75% { translate: 0 -.15em; }
+  50% { translate: 0 .15em; }
+  to { transform: translate(100vw, 0); visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farewell-fish {
+    left: 50%;
+    translate: -50% 0;
+    animation: fish-appear 2s step-end both;
+  }
+}
+
+@keyframes fish-appear {
+  to { visibility: hidden; }
+}
+
 @keyframes cheat-title-in {
   from { opacity: 0; transform: translateY(-2dvh) scale(1.025); filter: blur(3px); }
 }
@@ -524,12 +559,10 @@ body,
 }
 
 .cheat-code-box h2 {
-  margin: 0;
+  margin: 0 0 .4em;
   font: 1.15em var(--hud-face);
   text-transform: uppercase;
 }
-
-.cheat-code-box p { margin: .2em 0 .4em; }
 
 .cheat-code-box ul {
   display: flex;
@@ -627,6 +660,16 @@ body,
 .map-overview .map-art--overview {
   object-fit: contain;
   filter: none;
+}
+
+.map-portrait {
+  position: absolute;
+  width: 9%;
+  max-height: 16%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  opacity: .15;
+  pointer-events: none;
 }
 
 .map-overview .map-art--dock,
