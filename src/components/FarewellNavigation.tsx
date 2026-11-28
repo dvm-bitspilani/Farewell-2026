@@ -25,8 +25,8 @@ const locations = [
 const mapPortraits = [
   { image: frontendPortrait, position: { left: "27%", top: "53%" } },
   { image: designPortrait, position: { left: "24%", top: "32%" } },
-  { image: appDevPortrait, position: { left: "47%", top: "78%" } },
-  { image: backendPortrait, position: { left: "72%", top: "50%", opacity: .2 } },
+  { image: appDevPortrait, position: { left: "47%", top: "78%", opacity: .4 } },
+  { image: backendPortrait, position: { left: "72%", top: "50%", opacity: .4 } },
 ];
 
 type NavigationProps = {
