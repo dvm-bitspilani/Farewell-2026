@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type Ref } from "react";
+import type { Ref } from "react";
 import cityMap from "../assets/leonida-map.jpg";
 import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
@@ -44,16 +44,6 @@ type MapProps = NavigationProps & {
 };
 
 export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapProps) {
-  const viewport = useRef<HTMLDivElement>(null);
-  const overviewScroll = useRef<{ left: number; top: number } | null>(null);
-
-  useLayoutEffect(() => {
-    const element = viewport.current;
-    if (!element || selected) return;
-    const position = overviewScroll.current;
-    element.scrollLeft = position?.left ?? Math.max(0, (element.scrollWidth - element.clientWidth) / 2);
-    element.scrollTop = position?.top ?? 0;
-  }, [selected]);
   return (
     <div ref={mapRef} className="farewell-map" role="group" aria-label="Map of farewell verticals">
       <div className="map-heading" aria-hidden={!!selected}>
@@ -61,7 +51,7 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
         <h1>Dept of Visual Media</h1>
       </div>
       <span className="map-north" aria-hidden="true">N</span>
-      <div className="map-viewport" ref={viewport} tabIndex={selected ? undefined : 0}
+      <div className="map-viewport" tabIndex={selected ? undefined : 0}
         role="region" aria-label={selected ? "Minimap" : "Scrollable map of Leonida"}>
         <div className="map-board">
           <img className="map-art map-art--overview" src={cityMap} alt="" draggable={false} />
@@ -74,12 +64,7 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
           {locations.map(({ id, label, color, icon, position }) => (
             <button key={id} type="button" className="map-pin" style={{ ...position, backgroundColor: color }}
               aria-label={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
-              onClick={() => {
-                if (!selected && viewport.current) {
-                  overviewScroll.current = { left: viewport.current.scrollLeft, top: viewport.current.scrollTop };
-                }
-                onSelect(id);
-              }}>
+              onClick={() => onSelect(id)}>
               <img src={selected === id ? logo : icon} alt="" />
               <span aria-hidden="true">{label}</span>
             </button>

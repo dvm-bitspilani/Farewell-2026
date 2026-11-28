@@ -112,14 +112,23 @@ function App() {
     const position = mapPosition.current;
     mapPosition.current = null;
     const map = mapRef.current;
-    if (!position || !map) return;
+    if (!map) return;
+    const viewport = map.querySelector<HTMLElement>(".map-viewport");
+    const centerOverview = () => {
+      if (!viewport) return;
+      viewport.scrollLeft = Math.max(0, (viewport.scrollWidth - viewport.clientWidth) / 2);
+      // The central pins sit a little north of the midpoint of the poster.
+      viewport.scrollTop = Math.max(0, viewport.scrollHeight * .45 - viewport.clientHeight / 2);
+    };
+    if (!docked) centerOverview();
+    if (!position) return;
 
     const duration = .94;
     const fromArt = map.querySelector(docked ? ".map-art--overview" : ".map-art--dock");
     const toArt = map.querySelector(docked ? ".map-art--dock" : ".map-art--overview");
     const overviewUi = map.querySelectorAll(".map-heading, .map-pin span");
     const transition = Flip.from(position, {
-      duration, ease: "power2.inOut",
+      duration, ease: "power2.inOut", onUpdate: docked ? undefined : centerOverview,
     });
     mapAnimation.current = transition;
 
