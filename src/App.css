@@ -551,22 +551,35 @@ body,
   background: radial-gradient(ellipse at center, #30556a, #111923 76%);
 }
 
+.map-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.map-overview .map-viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8aaac8 #172534;
+  touch-action: pan-x pan-y;
+}
+
+.map-overview .map-viewport:focus-visible {
+  outline: 2px solid #e7edff;
+  outline-offset: -3px;
+}
+
 .map-board {
   position: absolute;
   inset: 0;
 }
 
-.map-credit {
-  position: absolute;
-  z-index: 2;
-  right: 8px;
-  bottom: 8px;
-  padding: .38em .58em;
-  border-radius: 3px;
-  background: #16131fed;
-  color: #fff4e7;
-  font: 500 11px/1.2 system-ui, sans-serif;
-  text-underline-offset: 2px;
+.map-overview .map-board {
+  position: relative;
+  inset: auto;
+  width: max(108%, 84dvh);
+  aspect-ratio: 2805 / 3840;
 }
 
 .map-art {
@@ -580,19 +593,14 @@ body,
   pointer-events: none;
 }
 
-.map-art--overview {
-  /* Crop the poster margins and use the Vice City region as a landscape view. */
-  left: -3.8%;
-  width: 107.6%;
-  object-fit: cover;
-  object-position: center 55%;
+.map-overview .map-art--overview {
+  object-fit: contain;
   filter: none;
 }
 
 .map-overview .map-art--dock,
 .map-docked .map-art--overview,
 .map-docked .map-heading,
-.map-docked .map-credit,
 .map-docked .map-pin span {
   opacity: 0;
   visibility: hidden;
@@ -619,6 +627,12 @@ body,
 .map-heading h1 {
   font: 400 clamp(17px, 2.5vw, 38px)/1.08 var(--title-face);
   text-shadow: 0 2px #1e1420;
+}
+
+.map-scroll-hint {
+  margin-top: .3em;
+  color: #f3cbea;
+  font: 400 clamp(11px, 1.15vw, 16px)/1.12 var(--hud-face);
 }
 
 .map-north,

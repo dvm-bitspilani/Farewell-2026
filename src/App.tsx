@@ -111,7 +111,7 @@ function App() {
     const duration = .94;
     const fromArt = map.querySelector(docked ? ".map-art--overview" : ".map-art--dock");
     const toArt = map.querySelector(docked ? ".map-art--dock" : ".map-art--overview");
-    const overviewUi = map.querySelectorAll(".map-heading, .map-credit, .map-pin span");
+    const overviewUi = map.querySelectorAll(".map-heading, .map-pin span");
     const transition = Flip.from(position, {
       duration, ease: "power2.inOut",
     });

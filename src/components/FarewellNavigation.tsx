@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import { useLayoutEffect, useRef, type Ref } from "react";
 import cityMap from "../assets/leonida-map.jpg";
 import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
@@ -44,32 +44,51 @@ type MapProps = NavigationProps & {
 };
 
 export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapProps) {
+  const viewport = useRef<HTMLDivElement>(null);
+  const overviewScroll = useRef<{ left: number; top: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const element = viewport.current;
+    if (!element || selected) return;
+    const position = overviewScroll.current;
+    element.scrollLeft = position?.left ?? Math.max(0, (element.scrollWidth - element.clientWidth) / 2);
+    element.scrollTop = position?.top ?? 0;
+  }, [selected]);
   return (
     <div ref={mapRef} className="farewell-map" role="group" aria-label="Map of farewell verticals">
       <div className="map-heading" aria-hidden={!!selected}>
         <img src={logo} alt="" />
-        <h1>Dept of Visual Media</h1>
+        <div>
+          <h1>Dept of Visual Media</h1>
+          <p className="map-scroll-hint">Scroll to explore</p>
+        </div>
       </div>
       <span className="map-north" aria-hidden="true">N</span>
-      <div className="map-board">
-        <img className="map-art map-art--overview" src={cityMap} alt="" draggable={false} />
-        <img className="map-art map-art--dock" src={cityMap} alt="" draggable={false} />
-        {selected && (
-          <button type="button" className="map-expand" onClick={onExpand} aria-label="Open full map">
-            <span>Map</span>
-          </button>
-        )}
-        {locations.map(({ id, label, color, icon, position }) => (
-          <button key={id} type="button" className="map-pin" style={{ ...position, backgroundColor: color }}
-            aria-label={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
-            onClick={() => onSelect(id)}>
-            <img src={selected === id ? logo : icon} alt="" />
-            <span aria-hidden="true">{label}</span>
-          </button>
-        ))}
+      <div className="map-viewport" ref={viewport} tabIndex={selected ? undefined : 0}
+        role="region" aria-label={selected ? "Minimap" : "Scrollable map of Leonida"}>
+        <div className="map-board">
+          <img className="map-art map-art--overview" src={cityMap} alt="" draggable={false} />
+          <img className="map-art map-art--dock" src={cityMap} alt="" draggable={false} />
+          {selected && (
+            <button type="button" className="map-expand" onClick={onExpand} aria-label="Open full map">
+              <span>Map</span>
+            </button>
+          )}
+          {locations.map(({ id, label, color, icon, position }) => (
+            <button key={id} type="button" className="map-pin" style={{ ...position, backgroundColor: color }}
+              aria-label={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
+              onClick={() => {
+                if (!selected && viewport.current) {
+                  overviewScroll.current = { left: viewport.current.scrollLeft, top: viewport.current.scrollTop };
+                }
+                onSelect(id);
+              }}>
+              <img src={selected === id ? logo : icon} alt="" />
+              <span aria-hidden="true">{label}</span>
+            </button>
+          ))}
+        </div>
       </div>
-      <a className="map-credit" href="https://www.rockstargames.com/VI/media/artwork-wallpapers"
-        target="_blank" rel="noreferrer" inert={!!selected}>Map by Rockstar Games</a>
       <div className="map-meter" aria-hidden="true" />
     </div>
   );
