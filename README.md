@@ -48,3 +48,5 @@ Connect your computer and phone to the same Wi-Fi and run `npm run dev:lan`. Ope
 `npm run deploy` builds and deploys to Cloudflare with Wrangler (`npx wrangler login` first). The Worker is named `farewell-2026` and is served at `farewell.bits-dvm.org` (set in `wrangler.jsonc`).
 
 For automatic deploys, connect the repository in the Cloudflare dashboard under **Workers & Pages → farewell-2026 → Settings → Builds**. Use `npm run build` as the build command and `npx wrangler deploy` as the deploy command. Pushes to `main` deploy to production, and other branches get preview URLs.
+
+Deployed on Cloudflare Workers.
