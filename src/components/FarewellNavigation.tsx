@@ -22,7 +22,7 @@ const locations = [
 ] as const;
 
 const mapPortraits = [
-  { image: frontendPortrait, position: { left: "41%", top: "53%" } },
+  { image: frontendPortrait, position: { left: "27%", top: "53%" } },
   { image: designPortrait, position: { left: "24%", top: "32%" } },
   { image: appDevPortrait, position: { left: "47%", top: "78%" } },
 ];

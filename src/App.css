@@ -668,7 +668,7 @@ body,
   max-height: 16%;
   transform: translate(-50%, -50%);
   object-fit: contain;
-  opacity: .15;
+  opacity: .1;
   pointer-events: none;
 }
 
