@@ -92,7 +92,7 @@ export default {
   fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/chat" || pathname === "/api/chat/ws") {
-      return env.CHAT.get(env.CHAT.idFromName("farewell")).fetch(request);
+      return env.CHAT.get(env.CHAT.idFromName("farewell-2")).fetch(request);
     }
     return reply(404);
   },
