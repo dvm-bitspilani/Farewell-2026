@@ -18,7 +18,7 @@ import { cheats, type Cheat } from "./data/cheats";
 import { adjacentVerticalMember, members, type Vertical } from "./data/members";
 
 const accents: Record<Vertical, string> = {
-  "video-2D": "#bd86ff", "video-3D": "#ffaf69", frontend: "#78d7f8",
+  "video-2D": "#bd86ff", "game-dev": "#ffaf69", frontend: "#78d7f8",
   design: "#ff83b7", appdev: "#a8eda8", backend: "#ffd581",
 };
 gsap.registerPlugin(Flip);

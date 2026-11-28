@@ -8,7 +8,7 @@ import yashPhoto from "../assets/portraits/yash.png";
 
 export type Vertical =
   | "video-2D"
-  | "video-3D"
+  | "game-dev"
   | "frontend"
   | "design"
   | "appdev"
@@ -25,7 +25,7 @@ export type Member = {
 
 export const verticalNames: Record<Vertical, string> = {
   "video-2D": "Video 2D",
-  "video-3D": "Video 3D",
+  "game-dev": "Game Dev",
   frontend: "Frontend",
   design: "Design",
   appdev: "App Development",
@@ -34,7 +34,7 @@ export const verticalNames: Record<Vertical, string> = {
 
 export const members: Record<Vertical, Member[]> = {
   "video-2D": [],
-  "video-3D": [],
+  "game-dev": [],
 
   frontend: [
     {

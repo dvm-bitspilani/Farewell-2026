@@ -12,7 +12,7 @@ import { verticalNames, type Member, type Vertical } from "../data/members";
 const locations = [
   { id: "design", label: "Design", icon: design, color: "#ffa0c9", position: { left: "31%", top: "35%" } },
   { id: "video-2D", label: "Video 2D", icon: aftereffects, color: "#ffdf77", position: { left: "53%", top: "18%" } },
-  { id: "video-3D", label: "Video 3D", icon: blender, color: "#ffa477", position: { left: "73%", top: "34%" } },
+  { id: "game-dev", label: "Game Dev", icon: blender, color: "#ffa477", position: { left: "73%", top: "34%" } },
   { id: "backend", label: "Backend", icon: backend, color: "#ba91ff", position: { left: "66%", top: "51%" } },
   { id: "frontend", label: "Frontend", icon: frontend, color: "#ffba73", position: { left: "34%", top: "56%" } },
   { id: "appdev", label: "App Dev", icon: appdev, color: "#6edbf4", position: { left: "40%", top: "82%" } },

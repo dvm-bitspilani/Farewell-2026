@@ -35,8 +35,8 @@ const sections: {
     size: 68,
   },
   {
-    id: "video-3D",
-    name: "Video 3D",
+    id: "game-dev",
+    name: "Game Dev",
     icon: blender,
     size: 88,
   },
