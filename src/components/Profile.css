@@ -657,11 +657,39 @@
 }
 
 .farewell-layout .profile-message {
-  margin-top: clamp(4px, 1.35dvh, 15px);
-  color: #fff4de;
-  font-size: clamp(11px, 1.25vw, 24px);
-  line-height: 1.5;
+  margin-top: clamp(5px, 1.35dvh, 15px);
+  color: #fff8ec;
+  font: 400 clamp(13px, 1.44vw, 26px)/1.42 var(--hud-face);
+  letter-spacing: .045em;
+  text-transform: uppercase;
 }
+
+.farewell-layout .profile-message p:not(.message-last) {
+  -webkit-text-stroke: clamp(1px, .14vw, 2.25px) #211519;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 1px #190e16, 0 0 8px #190e1680;
+}
+
+.farewell-layout .message-first {
+  font-size: 1.21em;
+}
+
+.farewell-layout .message-last {
+  display: inline-block;
+  max-width: 100%;
+  margin: .47em auto 0;
+  padding: .36em .94em .4em;
+  clip-path: polygon(4% 2%, 100% 0, 97% 94%, 0 100%);
+  background: linear-gradient(177deg, #ffdd58, #f5bc32 76%, #eba82a);
+  color: #1c1413;
+  font-size: 1.13em;
+  font-style: italic;
+  line-height: 1.2;
+  letter-spacing: .03em;
+  text-shadow: none;
+}
+
+.farewell-layout .message-last span { color: inherit; }
 
 @media (max-width: 700px) {
   .farewell-layout .profile-container {
@@ -674,6 +702,6 @@
   .farewell-layout .profile-details { left: 70%; width: 30%; bottom: 49%; }
   .farewell-layout .profile-card { top: 60%; left: 0; right: 0; }
   .farewell-layout .profile-name { font-size: clamp(18px, 4.5vw, 28px); }
-  .farewell-layout .profile-message { font-size: clamp(11px, 2.7vw, 15px); }
+  .farewell-layout .profile-message { font-size: clamp(11px, 2.85vw, 16px); }
   .invitation-title { width: 42%; }
 }
