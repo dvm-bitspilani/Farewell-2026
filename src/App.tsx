@@ -6,7 +6,8 @@ import wanted from "./assets/wanted.png";
 import oasisLogo from "./assets/festivals/oasis.png";
 import apogeeLogo from "./assets/festivals/apogee.svg";
 
-import { FarewellMap, ItemWheel, MemberVitals } from "./components/FarewellNavigation";
+import { FarewellMap, MemberVitals } from "./components/FarewellNavigation";
+import Wheel from "./components/Wheel";
 import Profile from "./components/Profile";
 import type { ProfileView, ScanRequest } from "./components/useCharacterTransition";
 
@@ -392,8 +393,11 @@ function App() {
             onScanComplete={finishScan} onNavigate={navigateMember} />
         )}
 
-        <aside className="farewell-sidebar" aria-label="Item wheel and live chat" hidden={!docked}>
-          {selectedVertical && <ItemWheel key={selectedVertical} />}
+        {selectedVertical && (
+          <Wheel selected={selectedVertical} onSelect={selectVertical} onClose={openOverview} />
+        )}
+
+        <aside className="farewell-sidebar" aria-label="Live chat" hidden={!docked}>
           <div className="chat-container">
             <div className="chat-status" role="status">
               {chatError || (connected ? "Live chat" : "Connecting to chat?")}
@@ -470,7 +474,7 @@ function App() {
           )}
         </section>
 
-        <nav className="festival-links" aria-label="BITS Pilani festivals">
+        <nav className="festival-links" aria-label="BITS Pilani festivals" inert={!docked}>
           {festivalLinks.map(({ name, url, logo, theme }) => (
             <a key={name} className={`festival-link festival-link--${theme}`}
               href={url} target="_blank" rel="noopener noreferrer" aria-label={name}>

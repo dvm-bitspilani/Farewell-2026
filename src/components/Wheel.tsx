@@ -542,7 +542,7 @@ export default function Wheel({
           className="wheel-center"
           role="button"
           tabIndex={0}
-          aria-label="Return to main wheel"
+          aria-label="Open full map"
           onClick={onClose}
           onKeyDown={(e) => {
             if (
