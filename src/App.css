@@ -335,7 +335,12 @@ body,
 .cheat-deadline { --cheat-wash: #44212f71; }
 .cheat-farewell { --cheat-wash: #925c2968; }
 .cheat-farewell .cheat-title span { color: #ffdc93; }
-.cheat-vicecity { --cheat-wash: #a243696f; }
+.cheat-sutt { --cheat-wash: #a243696f; }
+.cheat-title-text {
+  color: #ffdc93;
+  font: clamp(2.5rem, 10vw, 8rem)/1 var(--hud-face);
+  text-shadow: 0 3px 4px #07101b, 0 0 18px #a24369;
+}
 .cheat-dvm { --cheat-wash: #602a6a72; }
 .cheat-sleep { --cheat-wash: #35397172; }
 
@@ -508,6 +513,34 @@ body,
   min-height: 3.6em;
   max-height: min(10em, 18dvh);
 }
+
+.cheat-code-box {
+  padding: .6em .75em;
+  border: 1px solid #f6e4f03d;
+  border-radius: 4px;
+  background: #15101ce8;
+  color: #fff;
+  font-size: clamp(11px, .94vw, 14px);
+}
+
+.cheat-code-box h2 {
+  margin: 0;
+  font: 1.15em var(--hud-face);
+  text-transform: uppercase;
+}
+
+.cheat-code-box p { margin: .2em 0 .4em; }
+
+.cheat-code-box ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3em .65em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cheat-code-box code { color: #ffd262; }
 
 .farewell-sidebar[hidden] { display: none; }
 

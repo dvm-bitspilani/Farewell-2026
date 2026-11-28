@@ -8,7 +8,7 @@ import { cheats, type Cheat } from "../data/cheats";
 
 type CheatTitle = (typeof cheats)[Cheat][0];
 
-const titleArt: Record<CheatTitle, string> = {
+const titleArt: Record<Exclude<CheatTitle, "SUTT LITE">, string> = {
   "CHEAT ACTIVATED": activated,
   "CHEAT FAILED": failed,
   "MISSION PASSED": missionPassed,
@@ -19,7 +19,6 @@ const titleArt: Record<CheatTitle, string> = {
 
 const feedback: Partial<Record<Cheat, string>> = {
   HESOYAM: "Green pulse activated",
-  VICECITY: "Sunset lighting enabled",
 };
 
 export default function CheatEffects({ effect }: { effect: Cheat }) {
@@ -29,7 +28,9 @@ export default function CheatEffects({ effect }: { effect: Cheat }) {
   return (
     <div className={`cheat-effect cheat-${effect.toLowerCase()}`} role="status">
       <div className="cheat-title">
-        <img src={titleArt[title]} alt={title} draggable={false} />
+        {title === "SUTT LITE"
+          ? <strong className="cheat-title-text">{title}</strong>
+          : <img src={titleArt[title]} alt={title} draggable={false} />}
         {detail && <span>{detail}</span>}
       </div>
     </div>

@@ -73,12 +73,14 @@ function App() {
   const [direction, setDirection] = useState(1);
   const [intro, setIntro] = useState(shouldPlayIntro);
   const [cheat, setCheat] = useState<Cheat | null>(null);
+  const [boostedMembers, setBoostedMembers] = useState<ReadonlySet<string>>(() => new Set());
   const [scan, setScan] = useState<ScanRequest | null>(null);
   const appRef = useRef<HTMLElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapPosition = useRef<ReturnType<typeof Flip.getState> | null>(null);
   const mapAnimation = useRef<gsap.core.Timeline | null>(null);
   const selectedVertical = profile?.vertical ?? null;
+  const activeMember = profile ? members[profile.vertical][profile.index] : null;
   const docked = selectedVertical !== null;
   const effect = cheat;
 
@@ -294,6 +296,10 @@ function App() {
 
     const command = text.toUpperCase();
     if (Object.hasOwn(cheats, command)) {
+      if (command === "HESOYAM" && activeMember) {
+        const memberId = activeMember.id;
+        setBoostedMembers(current => current.has(memberId) ? current : new Set([...current, memberId]));
+      }
       if (!effect) setCheat(command as Cheat);
       setMessage("");
       return;
@@ -422,9 +428,9 @@ function App() {
       <div className="background-overlay" />
 
       <div className="content" inert={intro}>
-        {profile && (
+        {activeMember && (
           <header className="profile-hud">
-            <MemberVitals member={members[profile.vertical][profile.index]} />
+            <MemberVitals member={activeMember} boosted={boostedMembers.has(activeMember.id)} />
             <img src={wanted} alt="Wanted HUD" className="wanted" draggable={false} />
           </header>
         )}
@@ -434,8 +440,15 @@ function App() {
             onScanComplete={finishScan} onNavigate={navigateMember} />
         )}
 
-        <aside className="farewell-sidebar" aria-label="Portrait controls and live chat" hidden={!docked}>
+        <aside className="farewell-sidebar" aria-label="Portrait controls, cheat codes, and live chat" hidden={!docked}>
           <ItemWheel selected={scan ? "base" : portraitMode} onSelect={setPortraitMode} disabled={!!scan} />
+          <section className="cheat-code-box" aria-labelledby="cheat-code-heading">
+            <h2 id="cheat-code-heading">Cheat codes</h2>
+            <p>Enter a code in chat to activate it.</p>
+            <ul>
+              {Object.keys(cheats).map(code => <li key={code}><code>{code}</code></li>)}
+            </ul>
+          </section>
           <div className="chat-container">
             <div className="chat-status" role="status">
               {chatError || (connected ? "Live chat" : "Connecting to chat?")}
@@ -507,7 +520,6 @@ function App() {
               <ul>
                 <li>Don't break the server</li>
                 <li>Pull all nighter</li>
-                <li>Recover the lost footage</li>
               </ul>
             </aside>
           )}

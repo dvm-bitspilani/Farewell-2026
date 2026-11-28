@@ -3,7 +3,7 @@ export const cheats = {
   DEADLINE: ["WASTED"],
   RPM: ["BUSTED"],
   FAREWELL: ["MISSION PASSED", "Respect +100"],
-  VICECITY: ["CHEAT ACTIVATED"],
+  SUTT: ["SUTT LITE"],
   DVM: ["DVM BEST HAI BC"],
   SLEEP: ["CHEAT FAILED", "DVM members cannot sleep."],
 } as const;

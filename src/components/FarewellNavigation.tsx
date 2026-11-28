@@ -24,14 +24,14 @@ type NavigationProps = {
   onSelect: (vertical: Vertical) => void;
 };
 
-export function MemberVitals({ member }: { member: Member }) {
+export function MemberVitals({ member, boosted }: { member: Member; boosted: boolean }) {
   return (
     <aside className="member-vitals" aria-label={member.name + " stats"}>
       {(["health", "high"] as const).map(stat => (
         <div className={`vital vital--${stat}`} key={stat}>
           <span>{stat === "health" ? "Health" : "High"}</span>
-          <meter min={0} max={100} value={member[stat]} aria-label={stat === "health" ? "Health" : "High"} />
-          <strong>{member[stat]}</strong>
+          <meter min={0} max={100} value={boosted ? 100 : member[stat]} aria-label={stat === "health" ? "Health" : "High"} />
+          <strong>{boosted ? 100 : member[stat]}</strong>
         </div>
       ))}
     </aside>

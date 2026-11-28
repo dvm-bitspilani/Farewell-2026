@@ -1,6 +1,7 @@
 ﻿.item-wheel {
   position: relative;
   justify-self: center;
+  translate: -11% 0;
   width: min(100%, clamp(108px, 22dvh, 193px));
   aspect-ratio: 1;
   margin-bottom: 4px;
