@@ -421,6 +421,7 @@ body,
 .farewell-layout {
   --scene-blur: clamp(3px, .32vw, 6px);
   --dock-width: min(28vw, 405px);
+  --wheel-size: min(19dvh, 15.4vw, 174px);
   --dock-height: clamp(92px, 9vw, 145px);
   --title-face: "Bowlby One SC", "Arial Black", sans-serif;
   --hud-face: Anton, Impact, "Arial Narrow", sans-serif;
@@ -440,6 +441,14 @@ body,
 
 .farewell-layout .environment {
   opacity: .65;
+}
+
+.profile-hud { display: contents; }
+
+.map-docked .wheel-container.wheel-open {
+  top: 50%;
+  left: calc(2.35% + var(--dock-width) / 2);
+  width: var(--wheel-size);
 }
 
 .member-vitals {
@@ -740,56 +749,92 @@ body,
   box-shadow: 0 0 21px 6px #ff9de1;
 }
 
-@media (max-width: 700px) {
+@media (min-width: 761px) and (min-height: 501px) {
+  .farewell-sidebar .chat-messages {
+    min-height: 35px;
+    max-height: clamp(35px, calc(46.5dvh - var(--dock-height) - var(--wheel-size) / 2 - 78px), 10em);
+  }
+}
+
+@media (min-width: 761px) and (min-height: 501px) and (max-height: 725px) {
+  .farewell-layout {
+    --dock-height: clamp(76px, 12dvh, 105px);
+    --wheel-size: min(17dvh, 15.4vw, 150px);
+  }
+}
+
+@media (max-width: 760px), (max-height: 500px) {
   .farewell-layout { overflow-y: auto; }
+
+  .farewell-layout .background,
+  .farewell-layout .background-overlay,
+  .farewell-layout .environment,
+  .farewell-layout .cheat-effect { position: fixed; }
+
   .farewell-layout .background { background-position: 54% center; }
-  .farewell-layout .content {
+
+  .map-docked .content {
     min-height: 100%;
     height: auto;
+    width: min(100%, 550px);
+    margin-inline: auto;
     display: grid;
-    gap: 15px;
-    padding: 18px 4vw 22px;
+    gap: 12px;
+    padding: 14px clamp(12px, 4vw, 22px) max(18px, env(safe-area-inset-bottom));
   }
 
+  .profile-hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(54px, 26%);
+    align-items: start;
+    gap: clamp(10px, 3.6vw, 18px);
+  }
 
-  .member-vitals { position: relative; inset: auto; width: 74%; max-width: 260px; }
+  .profile-hud .member-vitals {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: 260px;
+    padding-top: 2px;
+  }
 
-  .farewell-layout .wanted { top: 20px; right: 3%; width: 15%; }
+  .profile-hud .wanted { position: relative; inset: auto; width: 100%; }
+  .farewell-layout .vital { font-size: 12px; }
 
   .farewell-sidebar {
     position: relative;
     inset: auto;
     width: 100%;
-    max-width: 500px;
-    justify-self: center;
   }
 
-  .map-overview .content { display: block; height: 100%; }
+  .farewell-sidebar .chat-container { font-size: 13px; }
+  .farewell-sidebar .chat-messages { min-height: 3.2em; max-height: 7em; }
+  .farewell-sidebar .chat-input { font-size: 16px; }
+  .farewell-sidebar .chat-send { min-width: 40px; min-height: 36px; }
+  .farewell-sidebar .chat-send svg { max-width: 23px; }
+
   .map-overview .map-stage { inset: 8px 2vw; }
 
   .map-docked .wheel-container.wheel-open {
     position: relative;
     inset: auto;
-    width: min(25vw, 124px);
-    margin-left: 3vw;
-    transform: none;
+    width: clamp(96px, 28vw, 142px);
+    justify-self: center;
+    transform: translateX(-30%);
   }
 
   .map-docked .map-stage {
     position: relative;
     inset: auto;
     width: 100%;
-    max-width: 500px;
-    height: clamp(100px, 30vw, 155px);
-    justify-self: center;
+    height: clamp(116px, 32vw, 164px);
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 8px;
   }
-}
 
-@media (min-width: 701px) and (max-height: 560px) {
-
-  .farewell-layout { --dock-height: clamp(76px, 8vw, 108px); }
-  .farewell-sidebar .chat-messages { max-height: 14dvh; }
-  .farewell-layout .profile-message { line-height: 1.25; }
+  .map-docked .map-pin { width: 22px; }
+  .map-docked .map-pin[aria-pressed="true"] { width: 28px; }
+  .map-stage .mission-brief { padding: 8px; font-size: 11px; }
 }
 
 .festival-links {
@@ -828,7 +873,7 @@ body,
 
 .festival-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-@media (max-width: 700px) {
+@media (max-width: 760px), (max-height: 500px) {
   .map-docked .festival-links {
     position: relative;
     inset: auto;

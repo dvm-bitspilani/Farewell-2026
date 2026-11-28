@@ -376,17 +376,12 @@ function App() {
       <div className="background-overlay" />
 
       <div className="content" inert={intro}>
-        {profile && <MemberVitals member={members[profile.vertical][profile.index]} />}
-
-        {/* Wanted HUD */}
-
-        <img
-          src={wanted}
-          alt="Wanted HUD"
-          className="wanted"
-          hidden={!docked}
-          draggable={false}
-        />
+        {profile && (
+          <header className="profile-hud">
+            <MemberVitals member={members[profile.vertical][profile.index]} />
+            <img src={wanted} alt="Wanted HUD" className="wanted" draggable={false} />
+          </header>
+        )}
 
         {profile && (
           <Profile {...profile} direction={direction} exiting={false} scan={scan}
@@ -467,7 +462,7 @@ function App() {
             <aside className="mission-brief">
               <h2>Mission: Farewell</h2>
               <ul>
-                <li>Don?t break the server</li>
+                <li>Don't break the server</li>
                 <li>Pull all nighter</li>
               </ul>
             </aside>
