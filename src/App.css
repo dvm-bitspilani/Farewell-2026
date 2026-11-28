@@ -801,7 +801,7 @@ body,
     margin-inline: auto;
     display: grid;
     gap: 12px;
-    padding: 14px clamp(12px, 4vw, 22px) max(18px, env(safe-area-inset-bottom));
+    padding: max(14px, env(safe-area-inset-top)) clamp(12px, 4vw, 22px) max(18px, env(safe-area-inset-bottom));
   }
 
   .profile-hud {
@@ -840,6 +840,15 @@ body,
   .farewell-sidebar .chat-send svg { max-width: 23px; }
 
   .map-overview .map-stage { inset: 8px 2vw; }
+
+  .map-overview .map-heading {
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 76px);
+    transform: translateX(-50%);
+    justify-content: center;
+    text-align: center;
+  }
 
   .map-docked .wheel-container.wheel-open { display: none; }
 
@@ -897,7 +906,7 @@ body,
   .map-docked .festival-links {
     position: relative;
     inset: auto;
-    justify-self: end;
+    justify-self: center;
   }
 
 }
