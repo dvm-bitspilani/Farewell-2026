@@ -1,4 +1,3 @@
-import animeshDattaJaiswalPhoto from "../assets/portraits/animesh-datta-jaiswal.png";
 import ankitKhatuaPhoto from "../assets/portraits/ankit-khatua.png";
 import ashishSamPhoto from "../assets/portraits/ashish-sam.png";
 import ashutoshChandreshDesaiPhoto from "../assets/portraits/ashutosh-chandresh-desai.png";
@@ -38,14 +37,6 @@ export const members: Record<Vertical, Member[]> = {
   "video-3D": [],
 
   frontend: [
-    {
-      name: "Animesh Datta Jaiswal",
-      id: "animesh-datta-jaiswal",
-      photo: animeshDattaJaiswalPhoto,
-      batch: "2023",
-      health: 96,
-      high: 14,
-    },
     {
       name: "Samyak Jain",
       id: "samyak-jain",
