@@ -175,8 +175,8 @@ function App() {
 
   const selectVertical = (vertical: Vertical) => {
     if (mapAnimation.current?.isActive()) return;
-    const next = members[vertical].length ? { vertical, index: 0 } : adjacentVerticalMember(vertical, 1);
-    if (!next) return;
+    if (!members[vertical].length) return;
+    const next = { vertical, index: 0 };
     if (!profile) {
       saveMapPosition();
       setDirection(1);

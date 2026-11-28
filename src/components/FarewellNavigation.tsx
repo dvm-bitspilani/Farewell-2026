@@ -7,7 +7,7 @@ import design from "../assets/figma.png";
 import frontend from "../assets/react.png";
 import backend from "../assets/python.png";
 import logo from "../assets/dvmlogo.png";
-import { verticalNames, type Member, type Vertical } from "../data/members";
+import { members, verticalNames, type Member, type Vertical } from "../data/members";
 
 const locations = [
   { id: "design", label: "Design", icon: design, color: "#ffa0c9", position: { left: "31%", top: "35%" } },
@@ -64,6 +64,7 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
           {locations.map(({ id, label, color, icon, position }) => (
             <button key={id} type="button" className="map-pin" style={{ ...position, backgroundColor: color }}
               aria-label={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
+              disabled={!members[id].length}
               onClick={() => onSelect(id)}>
               <img src={selected === id ? logo : icon} alt="" />
               <span aria-hidden="true">{label}</span>

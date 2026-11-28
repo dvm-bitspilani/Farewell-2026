@@ -34,7 +34,16 @@ export const verticalNames: Record<Vertical, string> = {
 
 export const members: Record<Vertical, Member[]> = {
   "video-2D": [],
-  "game-dev": [],
+  "game-dev": [
+    {
+      name: "Yash",
+      id: "yash",
+      photo: yashPhoto,
+      batch: "2023",
+      health: 81,
+      high: 39,
+    },
+  ],
 
   frontend: [
     {
@@ -82,14 +91,6 @@ export const members: Record<Vertical, Member[]> = {
       batch: "2023",
       health: 69,
       high: 91,
-    },
-    {
-      name: "Yash",
-      id: "yash",
-      photo: yashPhoto,
-      batch: "2023",
-      health: 81,
-      high: 39,
     },
   ],
 
