@@ -604,14 +604,6 @@ body,
   text-shadow: 0 2px #1e1420;
 }
 
-.map-heading p {
-  margin-top: .35em;
-  color: #ffd5a0;
-  font: 400 clamp(11px, 1.1vw, 17px)/1 var(--hud-face);
-  text-transform: uppercase;
-  letter-spacing: .12em;
-}
-
 .map-north,
 .map-expand span {
   position: absolute;
@@ -797,4 +789,86 @@ body,
   .farewell-layout { --dock-height: clamp(76px, 8vw, 108px); }
   .farewell-sidebar .chat-messages { max-height: 14dvh; }
   .farewell-layout .profile-message { line-height: 1.25; }
+}
+
+.item-wheel {
+  position: relative;
+  justify-self: start;
+  width: clamp(92px, 19dvh, 171px);
+  aspect-ratio: 1;
+  margin: 0 auto 4px;
+  border: 2px solid #ead8e5a8;
+  border-radius: 50%;
+  isolation: isolate;
+  background:
+    repeating-conic-gradient(from -30deg, #111018 0 1deg, transparent 1deg 60deg),
+    conic-gradient(from var(--active-slice), #bc4b8799, #ff84bba3 60deg, transparent 60deg),
+    radial-gradient(circle, #1b1521df 27%, #332939dd 76%, #1a1620ef);
+  box-shadow: 0 3px 15px #150d1caa;
+}
+
+.item-wheel button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.item-wheel-slice {
+  inset: 0;
+  width: 24%;
+  height: 24%;
+  margin: auto;
+  translate: calc(sin(var(--item-angle)) * 128%) calc(cos(var(--item-angle)) * -128%);
+  background: transparent;
+  filter: drop-shadow(0 1px 2px #140e15);
+  font-size: clamp(15px, 3.05dvh, 27px);
+  line-height: 1;
+}
+
+.item-wheel-slice[aria-pressed="true"] { background: #351b32b8; }
+.item-wheel-slice:hover,
+.item-wheel-slice:focus-visible { background: #f5aed25c; }
+
+.item-wheel-center {
+  inset: 33%;
+  background: #1b1724;
+  box-shadow: 0 0 0 2px #0e0b13, inset 0 0 7px #88577a55;
+}
+
+.item-wheel-center img { width: 57%; height: 57%; object-fit: contain; }
+
+.hookah-icon {
+  position: relative;
+  display: block;
+  width: .84em;
+  height: .92em;
+  background: linear-gradient(#dcc5e4, #dcc5e4) 43% 21% / 12% 56% no-repeat;
+}
+
+.hookah-icon::before {
+  content: "";
+  position: absolute;
+  top: 5%;
+  left: 28%;
+  width: 35%;
+  height: 18%;
+  border-radius: 45%;
+  background: #f1c4d9;
+  box-shadow: 0 .19em 0 -.025em #cdb3dd;
+}
+
+.hookah-icon::after {
+  content: "";
+  position: absolute;
+  inset: 42% 16% 3% 16%;
+  border-right: .08em solid #e8c4db;
+  border-bottom: .27em solid #e6d1f1;
+  border-radius: 60% 65% 40% 45%;
+}
+
+@media (max-width: 700px) {
+  .item-wheel { margin-left: 0; width: clamp(100px, 34vw, 150px); }
 }

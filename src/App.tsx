@@ -4,7 +4,7 @@ import bg from "./assets/farewell-sunset.jpg";
 
 import wanted from "./assets/wanted.png";
 
-import { FarewellMap, VerticalDirectory } from "./components/FarewellNavigation";
+import { FarewellMap, ItemWheel, VerticalDirectory } from "./components/FarewellNavigation";
 import Profile from "./components/Profile";
 import type { ProfileView, ScanRequest } from "./components/useCharacterTransition";
 
@@ -385,7 +385,9 @@ function App() {
             onScanComplete={finishScan} onNavigate={navigateMember} />
         )}
 
-        <aside className="farewell-sidebar" aria-label="Live chat" hidden={!docked}>
+        <aside className="farewell-sidebar" aria-label="Item wheel and live chat" hidden={!docked}>
+          {docked && <ItemWheel selected={selectedVertical} busy={!!scan}
+            onSelect={selectVertical} onExpand={openOverview} />}
           <div className="chat-container">
             <div className="chat-status" role="status">
               {chatError || (connected ? "Live chat" : "Connecting to chat?")}

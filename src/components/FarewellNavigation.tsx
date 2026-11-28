@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 import cityMap from "../assets/leonida-map.jpg";
 import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
@@ -51,7 +51,6 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
           <img src={logo} alt="" />
           <div>
             <h1>Dept of Visual Media</h1>
-            <p>Select a vertical</p>
           </div>
         </div>
       )}
@@ -78,5 +77,32 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
       )}
       <div className="map-meter" aria-hidden="true" />
     </div>
+  );
+}
+
+const wheelItems = ["🚬", "🍺", "💻", null, "🍋", "🎧"] as const;
+const wheelItemNames = ["Cigarette", "Beer", "Laptop", "Hookah", "Lemon", "Headphones"] as const;
+
+export function ItemWheel({ selected, busy, onSelect, onExpand }: Omit<MapProps, "mapRef">) {
+  const activeIndex = locations.findIndex(location => location.id === selected);
+
+  return (
+    <nav className="item-wheel" aria-label="Item wheel vertical shortcuts"
+      style={{ "--active-slice": `${activeIndex * 60 - 30}deg` } as CSSProperties}>
+      {locations.map(({ id }, index) => (
+        <button key={id} type="button" className="item-wheel-slice"
+          aria-label={wheelItemNames[index] + " ? " + verticalNames[id]}
+          title={verticalNames[id]} aria-pressed={selected === id} aria-disabled={busy}
+          style={{ "--item-angle": `${index * 60}deg` } as CSSProperties}
+          onClick={() => { if (!busy) onSelect(id); }}>
+          {wheelItems[index]
+            ? <span aria-hidden="true">{wheelItems[index]}</span>
+            : <span className="hookah-icon" aria-hidden="true" />}
+        </button>
+      ))}
+      <button type="button" className="item-wheel-center" aria-label="Open full map" onClick={onExpand}>
+        <img src={logo} alt="" />
+      </button>
+    </nav>
   );
 }
