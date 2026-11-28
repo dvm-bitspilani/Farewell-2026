@@ -60,7 +60,7 @@ export function FarewellMap({ selected, busy, mapRef, onSelect, onExpand }: MapP
         <img src={logo} alt="" />
         <div>
           <h1>Dept of Visual Media</h1>
-          <p className="map-scroll-hint">Scroll to explore</p>
+          <p className="map-scroll-hint">Scroll to explore<span className="map-key-hint"> ? Arrows / WASD</span></p>
         </div>
       </div>
       <span className="map-north" aria-hidden="true">N</span>

@@ -578,7 +578,7 @@ body,
 .map-overview .map-board {
   position: relative;
   inset: auto;
-  width: max(108%, 84dvh);
+  width: max(132%, 102dvh);
   aspect-ratio: 2805 / 3840;
 }
 
@@ -633,6 +633,10 @@ body,
   margin-top: .3em;
   color: #f3cbea;
   font: 400 clamp(11px, 1.15vw, 16px)/1.12 var(--hud-face);
+}
+
+@media (pointer: coarse) {
+  .map-key-hint { display: none; }
 }
 
 .map-north,

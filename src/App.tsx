@@ -24,6 +24,12 @@ const accents: Record<Vertical, string> = {
 gsap.registerPlugin(Flip);
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
+const mapDirections = new Map<string, [number, number]>([
+  ["arrowleft", [-1, 0]], ["a", [-1, 0]],
+  ["arrowright", [1, 0]], ["d", [1, 0]],
+  ["arrowup", [0, -1]], ["w", [0, -1]],
+  ["arrowdown", [0, 1]], ["s", [0, 1]],
+]);
 
 function shouldPlayIntro() {
   if (matchMedia(motionQuery).matches) return false;
@@ -362,14 +368,29 @@ function App() {
       return;
     }
 
-    if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey ||
-      event.metaKey || event.shiftKey || !profile ||
-      (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || intro) return;
 
     const field = event.target;
     if (field instanceof HTMLElement && (field.isContentEditable ||
       field.closest("input, textarea, select, [role='textbox']"))) return;
 
+    if (!profile) {
+      const direction = mapDirections.get(event.key.toLowerCase());
+      const viewport = mapRef.current?.querySelector<HTMLElement>(".map-viewport");
+      if (!direction || !viewport) return;
+      event.preventDefault();
+      if (mapAnimation.current?.isActive()) return;
+      const [x, y] = direction;
+      const step = event.repeat ? 56 : 112;
+      viewport.scrollBy({
+        left: x * step,
+        top: y * step,
+        behavior: event.repeat || matchMedia(motionQuery).matches ? "instant" : "smooth",
+      });
+      return;
+    }
+
+    if (event.repeat || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
     event.preventDefault();
     navigateVertical(event.key === "ArrowLeft" ? -1 : 1);
   });
