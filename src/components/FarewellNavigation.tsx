@@ -3,6 +3,7 @@ import cityMap from "../assets/leonida-map.jpg";
 import frontendPortrait from "../assets/map-portraits/frontend.webp";
 import designPortrait from "../assets/map-portraits/design.webp";
 import appDevPortrait from "../assets/map-portraits/appdev.webp";
+import backendPortrait from "../assets/map-portraits/backend.webp";
 import aftereffects from "../assets/aftereffects.png";
 import appdev from "../assets/appdev.png";
 import blender from "../assets/blender.png";
@@ -25,6 +26,7 @@ const mapPortraits = [
   { image: frontendPortrait, position: { left: "27%", top: "53%" } },
   { image: designPortrait, position: { left: "24%", top: "32%" } },
   { image: appDevPortrait, position: { left: "47%", top: "78%" } },
+  { image: backendPortrait, position: { left: "72%", top: "50%", opacity: .2 } },
 ];
 
 type NavigationProps = {
