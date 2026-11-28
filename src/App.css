@@ -1,4 +1,11 @@
 @font-face {
+  font-family: "Barlow Condensed";
+  src: url("./assets/fonts/BarlowCondensed-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Bowlby One SC";
   src: url("./assets/fonts/BowlbyOneSC-Regular.ttf") format("truetype");
   font-weight: 400;

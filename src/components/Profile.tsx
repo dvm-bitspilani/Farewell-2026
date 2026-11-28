@@ -23,6 +23,10 @@ type ProfileProps = {
   onNavigate: (direction: number) => void;
 };
 
+const nameplates = import.meta.glob<string>("../assets/nameplates/*.png", {
+  eager: true, import: "default", query: "?url",
+});
+
 const photoMask = (photo: string) =>
   ({ "--photo-mask": "url(" + JSON.stringify(photo) + ")" } as CSSProperties);
 
@@ -46,6 +50,7 @@ export default function Profile({
   const incoming = prepared && members[prepared.request.vertical][prepared.request.index];
 
   if (!person) return null;
+  const nameplate = nameplates["../assets/nameplates/" + person.name.toLowerCase().replace(/\s+/g, "-") + ".png"];
 
   return (
     <div ref={root} style={{ "--fragment-drift": (prepared?.request.direction ?? 1) * -1 } as CSSProperties}
@@ -146,7 +151,12 @@ export default function Profile({
 
           <div className="profile-name-slot" aria-live="polite">
             <h1 className="profile-name profile-name-current">
-              <span className={prepared ? "profile-name-accessible" : undefined}>{person.name}</span>
+              {nameplate ? (
+                <img className={`profile-nameplate ${prepared ? "profile-name-accessible" : ""}`}
+                  src={nameplate} alt={person.name} draggable={false} />
+              ) : (
+                <span className={prepared ? "profile-name-accessible" : undefined}>{person.name}</span>
+              )}
               {prepared && <span className="name-outgoing-glyphs" aria-hidden="true">{person.name}</span>}
             </h1>
             {incoming && (

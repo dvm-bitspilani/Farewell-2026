@@ -632,13 +632,17 @@
   left: 68%;
   bottom: 49%;
   width: 32%;
-  font: 400 clamp(12px, 1.7vw, 32px)/1.24 var(--hud-face);
+  font: 400 clamp(12px, 1.8vw, 33px)/1.19 var(--hud-face);
+  color: #fff9ec;
+  -webkit-text-stroke: clamp(2px, .28vw, 5px) #191016;
+  paint-order: stroke fill;
+  text-shadow: 2px 3px #191016;
 }
 
 .invitation-kicker {
   margin: 0 0 .75em;
-  color: #ffd48e;
-  font-size: 1.14em;
+  color: #fff6e8;
+  font-size: 1.23em;
   line-height: 1.05;
 }
 
@@ -647,7 +651,7 @@
   left: 4%;
   right: 4%;
   padding-top: 1.4%;
-  border-top-color: #fff0d877;
+  border-top: 0;
 }
 
 .farewell-layout .profile-name {
@@ -656,22 +660,37 @@
   paint-order: stroke fill;
 }
 
+.profile-nameplate {
+  display: block;
+  width: auto;
+  height: clamp(24px, 3.25vw, 58px);
+  max-width: 100%;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+.farewell-layout .profile-arrow svg {
+  filter: drop-shadow(1px 2px #160d15) drop-shadow(-1px 0 #160d15);
+}
+
 .farewell-layout .profile-message {
   margin-top: clamp(5px, 1.35dvh, 15px);
   color: #fff8ec;
-  font: 400 clamp(13px, 1.44vw, 26px)/1.42 var(--hud-face);
-  letter-spacing: .045em;
+  font: 800 clamp(14px, 1.55vw, 28px)/1.21 "Barlow Condensed", var(--hud-face);
+  letter-spacing: .055em;
   text-transform: uppercase;
 }
 
 .farewell-layout .profile-message p:not(.message-last) {
-  -webkit-text-stroke: clamp(1px, .14vw, 2.25px) #211519;
+  -webkit-text-stroke: clamp(2px, .22vw, 3.5px) #211519;
   paint-order: stroke fill;
   text-shadow: 0 2px 1px #190e16, 0 0 8px #190e1680;
 }
 
 .farewell-layout .message-first {
-  font-size: 1.21em;
+  margin-bottom: .2em;
+  font: 400 1.22em/1.14 var(--hud-face);
+  letter-spacing: .025em;
 }
 
 .farewell-layout .message-last {
@@ -679,12 +698,10 @@
   max-width: 100%;
   margin: .47em auto 0;
   padding: .36em .94em .4em;
-  clip-path: polygon(4% 2%, 100% 0, 97% 94%, 0 100%);
+  clip-path: polygon(3% 0, 100% 2%, 98% 75%, 95% 76%, 94% 100%, 0 98%, 2% 22%);
   background: linear-gradient(177deg, #ffdd58, #f5bc32 76%, #eba82a);
   color: #1c1413;
-  font-size: 1.13em;
-  font-style: italic;
-  line-height: 1.2;
+  font: italic 400 1.13em/1.18 var(--hud-face);
   letter-spacing: .03em;
   text-shadow: none;
 }
