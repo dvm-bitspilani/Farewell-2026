@@ -21,7 +21,8 @@ function scrambled(name: string, frame: number, resolved: number) {
 }
 
 export function useCharacterTransition(
-  profile: ProfileView, request: ScanRequest | null, onCommit: (request: ScanRequest) => void,
+  profile: ProfileView, request: ScanRequest | null, nameplate: string | undefined,
+  onCommit: (request: ScanRequest) => void,
 ) {
   const root = useRef<HTMLDivElement>(null);
   const commit = useRef(onCommit);
@@ -40,20 +41,25 @@ export function useCharacterTransition(
       ? currentImage
       : new Image();
     let active = true;
-    const finish = (decoded: HTMLImageElement | null) => {
+    let decodedPhoto: HTMLImageElement | null = null;
+    const finish = () => {
       if (!active) return;
       active = false;
       window.clearTimeout(timeout);
-      setDecoded({ request, image: decoded });
+      setDecoded({ request, image: decodedPhoto });
     };
-    const timeout = window.setTimeout(() => finish(null), DECODE_TIMEOUT_MS);
+    const timeout = window.setTimeout(finish, DECODE_TIMEOUT_MS);
     if (image !== currentImage) image.src = source;
-    void image.decode().then(() => finish(image), () => finish(null));
+    const photoReady = image.decode().then(() => { decodedPhoto = image; }, () => {});
+    const nameplateImage = nameplate ? new Image() : null;
+    if (nameplateImage && nameplate) nameplateImage.src = nameplate;
+    const nameplateReady = nameplateImage?.decode().catch(() => {});
+    void Promise.all([photoReady, nameplateReady]).then(finish);
     return () => {
       active = false;
       window.clearTimeout(timeout);
     };
-  }, [request]);
+  }, [request, nameplate]);
 
   useLayoutEffect(() => {
     const container = root.current;

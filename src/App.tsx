@@ -177,12 +177,14 @@ function App() {
 
   const selectVertical = (vertical: Vertical) => {
     if (mapAnimation.current?.isActive()) return;
+    const next = members[vertical].length ? { vertical, index: 0 } : adjacentVerticalMember(vertical, 1);
+    if (!next) return;
     if (!profile) {
       saveMapPosition();
       setDirection(1);
-      setProfile({ vertical, index: 0 });
-    } else if (profile.vertical !== vertical) {
-      startScan({ vertical, index: 0 }, 1);
+      setProfile(next);
+    } else if (profile.vertical !== next.vertical) {
+      startScan(next, 1);
     }
   };
 
@@ -519,10 +521,11 @@ function App() {
             onSelect={selectVertical} onExpand={openOverview} />
           {docked && (
             <aside className="mission-brief">
-              <h2>Mission: Farewell</h2>
+              <h2>Missions</h2>
               <ul>
                 <li>Don't break the server</li>
                 <li>Pull all nighter</li>
+                <li>Recover the lost footage</li>
               </ul>
             </aside>
           )}

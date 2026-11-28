@@ -1,4 +1,11 @@
 import placeholder from "../assets/placeholder.png";
+import animeshDattaJaiswalPhoto from "../assets/portraits/animesh-datta-jaiswal.png";
+import ankitKhatuaPhoto from "../assets/portraits/ankit-khatua.png";
+import ashishSamPhoto from "../assets/portraits/ashish-sam.png";
+import ashutoshChandreshDesaiPhoto from "../assets/portraits/ashutosh-chandresh-desai.png";
+import satyasheelSinghPhoto from "../assets/portraits/satyasheel-singh.png";
+import shivenSharmaPhoto from "../assets/portraits/shiven-sharma.png";
+import yashPhoto from "../assets/portraits/yash.png";
 
 export type Vertical =
   | "video-2D"
@@ -27,76 +34,41 @@ export const verticalNames: Record<Vertical, string> = {
 };
 
 export const members: Record<Vertical, Member[]> = {
-  "video-2D": [
-    {
-      name: "Video Member 1",
-      id: "video1",
-      photo: placeholder,
-      batch: "2023",
-      health: 91,
-      high: 27,
-    },
-    {
-      name: "Video Member 2",
-      id: "video2",
-      photo: placeholder,
-      batch: "2023",
-      health: 72,
-      high: 81,
-    },
-  ],
-
-  "video-3D": [
-    {
-      name: "Video3D Member 1",
-      id: "video3d1",
-      photo: placeholder,
-      batch: "2023",
-      health: 88,
-      high: 44,
-    },
-    {
-      name: "Video3D Member 2",
-      id: "video3d2",
-      photo: placeholder,
-      batch: "2023",
-      health: 63,
-      high: 72,
-    },
-  ],
+  "video-2D": [],
+  "video-3D": [],
 
   frontend: [
     {
-      name: "Frontend Member 1",
-      id: "frontend1",
-      photo: placeholder,
+      name: "Animesh Datta Jaiswal",
+      id: "animesh-datta-jaiswal",
+      photo: animeshDattaJaiswalPhoto,
       batch: "2023",
       health: 96,
       high: 14,
     },
     {
-      name: "Frontend Member 2",
-      id: "frontend2",
+      name: "Samyak Jain",
+      id: "samyak-jain",
       photo: placeholder,
       batch: "2023",
-      health: 81,
-      high: 39,
+      health: 87,
+      high: 42,
     },
   ],
 
   design: [
     {
-      name: "Design Member 1",
-      id: "design1",
-      photo: placeholder,
+      name: "Satyasheel Singh",
+      id: "satyasheel-singh",
+      photo: satyasheelSinghPhoto,
       batch: "2023",
       health: 76,
       high: 66,
     },
     {
-      name: "Design Member 2",
-      id: "design2",
-      photo: placeholder,
+      name: "Ankit Khatua",
+      id: "ankit-khatua",
+      photo: ankitKhatuaPhoto,
       batch: "2023",
       health: 92,
       high: 52,
@@ -105,39 +77,39 @@ export const members: Record<Vertical, Member[]> = {
 
   appdev: [
     {
-      name: "App Dev Member 1",
-      id: "appdev1",
-      photo: placeholder,
+      name: "Ashish Sam",
+      id: "ashish-sam",
+      photo: ashishSamPhoto,
       batch: "2023",
       health: 85,
       high: 35,
     },
     {
-      name: "App Dev Member 2",
-      id: "appdev2",
-      photo: placeholder,
+      name: "Shiven Sharma",
+      id: "shiven-sharma",
+      photo: shivenSharmaPhoto,
       batch: "2023",
       health: 69,
       high: 91,
+    },
+    {
+      name: "Yash",
+      id: "yash",
+      photo: yashPhoto,
+      batch: "2023",
+      health: 81,
+      high: 39,
     },
   ],
 
   backend: [
     {
-      name: "Backend Member 1",
-      id: "backend1",
-      photo: placeholder,
+      name: "Ashutosh Chandresh Desai",
+      id: "ashutosh-chandresh-desai",
+      photo: ashutoshChandreshDesaiPhoto,
       batch: "2023",
       health: 94,
       high: 23,
-    },
-    {
-      name: "Backend Member 2",
-      id: "backend2",
-      photo: placeholder,
-      batch: "2023",
-      health: 78,
-      high: 57,
     },
   ],
 };

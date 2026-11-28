@@ -27,6 +27,10 @@ const nameplates = import.meta.glob<string>("../assets/nameplates/*.png", {
   eager: true, import: "default", query: "?url",
 });
 
+function getNameplate(name: string) {
+  return nameplates["../assets/nameplates/" + name.toLowerCase().replace(/\s+/g, "-") + ".png"];
+}
+
 const photoMask = (photo: string) =>
   ({ "--photo-mask": "url(" + JSON.stringify(photo) + ")" } as CSSProperties);
 
@@ -45,12 +49,14 @@ export default function Profile({
   const people = members[vertical];
   const person = people[index];
 
+  const nextPerson = scan && members[scan.vertical][scan.index];
+  const nextNameplate = nextPerson ? getNameplate(nextPerson.name) : undefined;
   const { root, prepared, hasNavigated } =
-    useCharacterTransition({ vertical, index }, scan, onScanComplete);
-  const incoming = prepared && members[prepared.request.vertical][prepared.request.index];
+    useCharacterTransition({ vertical, index }, scan, nextNameplate, onScanComplete);
+  const incoming = prepared && nextPerson;
 
   if (!person) return null;
-  const nameplate = nameplates["../assets/nameplates/" + person.name.toLowerCase().replace(/\s+/g, "-") + ".png"];
+  const nameplate = getNameplate(person.name);
 
   return (
     <div ref={root} style={{ "--fragment-drift": (prepared?.request.direction ?? 1) * -1 } as CSSProperties}
@@ -151,17 +157,22 @@ export default function Profile({
           <div className="profile-name-slot" aria-live="polite">
             <h1 className="profile-name profile-name-current">
               {nameplate ? (
-                <img className={`profile-nameplate ${prepared ? "profile-name-accessible" : ""}`}
-                  src={nameplate} alt={person.name} draggable={false} />
+                <img className="profile-nameplate" src={nameplate} alt={person.name} draggable={false} />
               ) : (
-                <span className={prepared ? "profile-name-accessible" : undefined}>{person.name}</span>
+                <>
+                  <span className={prepared ? "profile-name-accessible" : undefined}>{person.name}</span>
+                  {prepared && <span className="name-outgoing-glyphs" aria-hidden="true">{person.name}</span>}
+                </>
               )}
-              {prepared && <span className="name-outgoing-glyphs" aria-hidden="true">{person.name}</span>}
             </h1>
             {incoming && (
               <>
-                <span className="profile-name profile-name-incoming name-incoming-glyphs" aria-hidden="true">
-                  {incoming.name}
+                <span className="profile-name profile-name-incoming" aria-hidden="true">
+                  {nextNameplate ? (
+                    <img className="profile-nameplate" src={nextNameplate} alt="" draggable={false} />
+                  ) : (
+                    <span className="name-incoming-glyphs">{incoming.name}</span>
+                  )}
                 </span>
                 <span className="profile-name-glint" aria-hidden="true" />
                 <span className="name-fragments" aria-hidden="true">
